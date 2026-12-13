@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.exe binary
+*.ps1 text eol=crlf
+CP2K[[:space:]]Studio.html linguist-generated=true
+src/basis.js linguist-generated=true
+src/icons.js linguist-vendored=true

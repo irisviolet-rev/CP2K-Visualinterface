@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CP2K Studio</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 42" width="35" height="37" aria-hidden="true">
+      <defs><linearGradient id="violet" x1="0" y1="0" x2="0.7" y2="1"><stop stop-color="#9273ff"/><stop offset="1" stop-color="#5630de"/></linearGradient></defs>
+      <path fill="url(#violet)" d="M17.2 1.4a5.8 5.8 0 0 1 5.6 0l13.4 7.7a5.6 5.6 0 0 1 2.8 4.8v14.2a5.6 5.6 0 0 1-2.8 4.8l-13.4 7.7a5.8 5.8 0 0 1-5.6 0L3.8 32.9A5.6 5.6 0 0 1 1 28.1V13.9a5.6 5.6 0 0 1 2.8-4.8Z"/>
+      <path fill="#4822ca" opacity=".48" d="M20 21.2 38.4 11l.6 2.9V28a5.6 5.6 0 0 1-2.8 4.8L22.8 40.6l-2.8.65Z"/>
+      <path d="m10.3 15.5 9.7 5.6 9.7-5.6M20 21.1v10.2" stroke="white" fill="none" stroke-width="2.4" />
+      <g fill="#fff"><circle cx="10" cy="15" r="3.5"/><circle cx="20" cy="21" r="3.7"/><circle cx="30" cy="15" r="3.5"/><circle cx="20" cy="32" r="3.5"/></g>
+    </svg>
+    CP2K <span>Studio</span>
+  </div>
+  <b class="sep"></b>
+  <button id="file" class="btn plain" title="示例结构与项目文件"><i data-i="FileBox"></i><span id="filename"></span><i data-i="ChevronDown"></i></button>
+  <div class="stretch"></div>
+  <button id="help" class="btn plain" title="使用说明"><i data-i="CircleHelp"></i><span>帮助</span></button>
+  <button id="save" class="btn plain square" title="保存项目和参数为 JSON"><i data-i="Save"></i></button>
+  <b class="sep compact"></b>
+  <button id="import" class="btn"><i data-i="FolderOpen"></i>导入结构</button>
+  <button id="download" class="btn primary"><i data-i="Download"></i>导出 .inp</button>
+  <input type="file" id="upload" multiple hidden>
+</header>
+<nav id="switcher"><button data-panel="settings">计算设置</button><button data-panel="model" class="current">结构</button><button data-panel="preview">输入预览</button></nav>
+<main data-panel="model">
+  <section id="settings">
+    <div class="row paneltitle"><i data-i="SlidersHorizontal"></i><h2>计算设置</h2><div class="stretch"></div><button class="square" id="reset" title="重置计算设置"><i data-i="RotateCcw"></i></button></div>
+    <div class="tabs" id="tabs">
+      <button data-tab="general" class="current">常规</button>
+      <button data-tab="electronic">电子结构</button>
+      <button data-tab="cell">晶胞与约束</button>
+    </div>
+    <div class="scroll" id="fields"></div>
+  </section>
+  <section id="model">
+    <div class="row paneltitle">
+      <div id="views" class="tabs">
+        <button class="current" data-view="canvas"><i data-i="Box"></i>结构视图</button>
+        <button data-view="table"><i data-i="Table2"></i>原子列表</button>
+      </div>
+      <div class="stretch"></div>
+      <button class="square" id="undo" title="撤销结构更改 (Ctrl+Z)" disabled><i data-i="Undo2"></i></button>
+      <button class="square" id="redo" title="重做结构更改 (Ctrl+Y)" disabled><i data-i="Redo2"></i></button>
+      <b class="sep"></b>
+      <button class="square" data-expand="model" title="展开结构视图"><i data-i="Maximize"></i></button>
+    </div>
+    <div id="stage">
+      <canvas id="scene" tabindex="0" aria-label="三维结构，拖动旋转，滚轮缩放，点击原子进行选择"></canvas>
+      <div id="molecule"></div>
+      <div class="stagecontrols row">
+        <label class="select compactselect"><select id="render" aria-label="模型样式"><option value="ball">球棍模型</option><option value="space">空间填充</option><option value="stick">棍状模型</option></select><i data-i="ChevronDown"></i></label>
+        <button class="square" title="显示选项与视角" id="display"><i data-i="Settings2"></i></button>
+      </div>
+      <div id="hover" hidden></div>
+      <div id="selection" hidden></div>
+      <div class="toolbar row">
+        <button class="square current" data-mode="rotate" title="旋转与选择 · 按 Shift 多选"><i data-i="MousePointer2"></i></button>
+        <button class="square" data-mode="pan" title="平移 · 也可按住右键拖动"><i data-i="Hand"></i></button>
+        <button class="square" data-mode="measure" title="测量两个原子的直线距离"><i data-i="Ruler"></i></button>
+        <b class="sep"></b>
+        <button class="square" id="less" title="缩小"><i data-i="Minus"></i></button>
+        <button id="zoom" title="适应窗口">100%</button>
+        <button class="square" id="more" title="放大"><i data-i="Plus"></i></button>
+        <b class="sep"></b>
+        <button class="square" id="fit" title="恢复初始视角"><i data-i="Scan"></i></button>
+      </div>
+    </div>
+    <div id="grid" hidden>
+      <div class="row" id="tableTools">
+        <label class="search"><i data-i="Search"></i><input id="filter" placeholder="元素或编号" aria-label="筛选原子"></label>
+        <button id="addAtom" class="btn small"><i data-i="Plus"></i>添加原子</button>
+        <button id="lockRows" class="btn small">固定所选</button>
+      </div>
+      <div id="rows" class="scroll"></div>
+      <div class="row" id="paging"></div>
+    </div>
+    <div id="cellbar" class="row"></div>
+  </section>
+  <section id="preview">
+    <div class="row paneltitle"><i data-i="CodeXml"></i><h2>输入预览</h2><div class="stretch"></div>
+      <button class="square" title="定位输入段" id="jump"><i data-i="List"></i></button>
+      <button class="square" title="复制输入文件" id="copy"><i data-i="Copy"></i></button>
+      <b class="sep"></b><button class="square" data-expand="preview" title="展开输入预览"><i data-i="Maximize"></i></button>
+    </div>
+    <div class="row" id="codefile"><i data-i="FileCode2"></i><strong id="outname"></strong><div class="stretch"></div><span id="realtime"><b></b>实时更新</span></div>
+    <div class="scroll" id="code" tabindex="0" aria-label="生成的 CP2K 文本"></div>
+    <button id="validation" class="row"></button>
+  </section>
+</main>
+<footer class="row">
+  <span><i data-i="ShieldCheck"></i>本地处理</span><b class="sep"></b><span>CP2K 2023.2</span>
+  <div class="stretch"></div>
+  <span class="hints"><i data-i="Mouse"></i>拖动旋转　滚轮缩放　Shift + 单击多选</span>
+  <div class="stretch"></div>
+  <span id="lines"></span><b class="sep"></b><span>UTF-8</span><span>LF</span>
+</footer>
+<div id="menu" popover></div>
+<dialog id="modal"></dialog>
+<div id="drop" hidden><div><i data-i="FolderInput"></i>松开以导入结构或项目<small>CIF · CAR · XSD · XYZ · POSCAR · CP2K · JSON</small></div></div>
+<div id="toast" hidden role="status"></div>
+<script>/* APP */</script>
+</body>
+</html>

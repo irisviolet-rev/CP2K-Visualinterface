@@ -1,0 +1,2626 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CP2K Studio</title>
+<style>:root{
+  color-scheme:light;--text:#21293d;--muted:#637087;--sub:#8a94a9;--line:#e3e6ef;
+  --stroke:#d6dce8;--soft:#f6f7fb;--active:#f0edff;--accent:#6745df;--hover:#5333ca;
+  --good:#0c8765;--warn:#a35d06;--bad:#cb3d40;--shadow:0 3px 13px #3341690c,0 1px 3px #33416908;
+  --mono:Consolas,"SFMono-Regular",monospace;--pad:clamp(17px,1.55vw,28px)
+}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#d0d6e2 transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;font:14px/1.5 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased}
+svg{flex:none;vertical-align:middle}
+.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+input,button,select,textarea{color:inherit;font:inherit}
+button{padding:0;border:0;background:none;cursor:pointer;user-select:none;display:inline-flex;justify-content:center;align-items:center;gap:7px;white-space:nowrap;border-radius:7px;transition:background .12s,color .12s}
+button:not(:disabled):hover{background:var(--soft);color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,canvas:focus-visible,#code:focus-visible{outline:2px solid #997bff;outline-offset:-2px}
+button:active:not(:disabled){transform:translateY(1px)}
+button>span{pointer-events:none}
+.btn{height:37px;gap:8px;border:1px solid var(--stroke);border-radius:8px;background:white;padding:0 15px;font-size:13.5px;font-weight:500;box-shadow:0 1px 2px #111c3008}
+.btn.small{height:32px;font-size:12.5px;padding:0 11px;gap:6px}
+.btn.primary{background:var(--accent);color:white;border-color:var(--accent);box-shadow:0 2px 4px #5532d31c}
+.btn.primary:not(:disabled):hover{background:var(--hover);color:white}
+.btn.plain{box-shadow:none;border:none;padding:0 8px;color:#535f75}
+.btn.wide{width:100%}
+.square{width:31px;height:31px;flex:none;color:#5f6a80;padding:0;box-shadow:none}
+.row,header,footer,footer span,.brand,.tabs,.search{display:flex;align-items:center}
+.stretch{flex:1}
+.sep{width:1px;height:17px;margin:0 6px;background:var(--line);flex:none}
+h2,h3,p{margin:0}
+h2{font-size:15px;font-weight:600;letter-spacing:.15px;white-space:nowrap}
+h3{font-size:14px;font-weight:600}
+header{height:66px;padding:0 var(--pad);flex:none;border-bottom:1px solid var(--line);gap:11px;z-index:3}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.55px;white-space:nowrap;color:#222940}
+.brand svg{margin-right:10px}
+.brand span{margin-left:5px;font-weight:600}
+header .sep{height:23px;margin:0 7px 0 13px}
+header .compact{margin:0 7px 0 3px}
+#filename,#outname,#molecule strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#file{min-width:40px;font-size:14px;gap:9px}
+#filename{max-width:30vw;color:#364159}
+#file .i:last-child,.select .i{width:15px;height:15px}
+#save{margin-left:-9px}
+main{display:grid;grid-template-columns:clamp(286px,22.4vw,350px) minmax(0,1fr) clamp(343px,27.3vw,484px);flex:1;min-height:0}
+section{background:white;display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+#settings{border-right:1px solid var(--line)}
+#preview{border-left:1px solid var(--line)}
+.paneltitle{height:55px;padding:0 calc(var(--pad) - 6px) 0 var(--pad);gap:3px;flex:none;border-bottom:1px solid var(--line)}
+.paneltitle>.i{width:18px;height:18px;color:var(--accent);margin-right:6px;stroke-width:2}
+.paneltitle .sep{margin:0 4px}
+#settings .paneltitle{border-bottom:none;height:53px}
+#preview .paneltitle .square{width:29px}
+.tabs{gap:23px;height:100%}
+.tabs button{position:relative;height:100%;font-weight:500;font-size:14px;color:var(--muted);border-radius:0}
+.tabs button.current,.tabs button:not(:disabled):hover{background:transparent;color:var(--accent)}
+.tabs button.current{font-weight:600}
+.tabs button.current:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2.5px;background:var(--accent);border-radius:3px 3px 0 0}
+#tabs{height:40px;gap:8px;flex:none;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 var(--pad)}
+#tabs button{font-size:13px;padding:0 4px}
+.scroll{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;flex:1}
+#fields{padding:0 var(--pad) 20px}
+.group,.stack{display:flex;flex-direction:column;gap:17px}
+.group{padding:21px 0 23px}
+.group+.group{border-top:1px solid var(--line)}
+.group h3,.group h3>span{display:flex;align-items:center;gap:7px}
+.group h3 .i{color:var(--accent);width:16px;height:16px}
+.field{display:flex;flex-direction:column;min-width:0;gap:7px;font-size:13px;color:#394459}
+.field>span:first-child{font-weight:500;display:flex;align-items:center;gap:6px}
+.field .i,.tip{color:var(--muted)}
+.tip{cursor:help;display:inline-flex}
+.tip .i{color:#8792a5;width:14px;height:14px}
+.duo,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}
+.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+input:not([type=checkbox]),select,textarea,.step,.search,.inputwrap,.staticfield{
+  appearance:none;background:white;color:#252e43;border:1px solid var(--stroke);
+  height:37px;width:100%;padding:0 11px;border-radius:7px;outline:none;
+  min-width:0;font-size:13.5px;font-weight:400;font-variant-numeric:tabular-nums
+}
+input:not([type=checkbox]):focus,select:focus,textarea:focus,.step:focus-within,.inputwrap:focus-within,.search:focus-within{border-color:#8d70ef;box-shadow:0 0 0 3px #8356ff10}
+input[type=number]{-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input::placeholder{color:var(--sub)}
+input[type=checkbox]{accent-color:var(--accent);cursor:pointer;width:15px;height:15px;margin:0}
+select{cursor:pointer;padding-right:30px;text-overflow:ellipsis}
+.select{display:flex;align-items:center;position:relative;min-width:0}
+.select .i{position:absolute;right:10px;color:var(--muted)}
+.step,.inputwrap,.staticfield{display:flex;align-items:center}
+.step{padding:0 3px}
+.step button{width:27px;height:27px;flex:none;color:var(--muted)}
+.step .i{width:14px;height:14px}
+.step input:not([type=checkbox]),.inputwrap input:not([type=checkbox]),.search input:not([type=checkbox]){box-shadow:none;border:none;max-height:100%;padding:0;background:transparent}
+.step input{text-align:center}
+.inputwrap span,.staticfield small{color:var(--muted);font-size:12px}
+.staticfield{background:#f8f9fc;justify-content:space-between}
+.switchline,.keyval{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.switchline{cursor:pointer}
+.switchline strong{font-weight:500}
+.switchline input[type=checkbox]{appearance:none;transition:background .15s;background:#c7cedc;width:34px;height:20px;border-radius:12px;flex:none;position:relative}
+.switchline input:checked{background:var(--accent)}
+.switchline input:disabled{opacity:.55}
+.switchline input:before{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 2px #0002;transition:transform .15s}
+.switchline input:checked:before{transform:translateX(14px)}
+.keyval{color:var(--muted);font-size:12.5px}
+.keyval b{font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
+.note,.prose{font-size:12.5px;line-height:1.75;color:var(--muted);overflow-wrap:anywhere}
+.prose{font-size:13.5px}
+.prose h3{color:var(--text);margin:13px 0 4px}
+.prose h3:first-child{margin-top:0}
+button.link,.accent{color:var(--accent);font-size:12.5px}
+button.link:hover{background:transparent;text-decoration:underline}
+.pill{background:var(--active);color:var(--accent);font-size:11.5px;font-weight:500;padding:3px 7px;border-radius:5px}
+.element{display:inline-flex;align-items:center;gap:6px}
+.dot{height:10px;width:10px;display:inline-block;border-radius:50%;box-shadow:inset 0 0 0 1px #202a500e;flex:none}
+#stage{position:relative;flex:1;overflow:hidden;min-height:0;background-color:#f7f9fd;background-image:radial-gradient(ellipse at 50% 46%,#fffffffa 0%,#fbfcffb0 53%,transparent 92%),radial-gradient(#cdd5e6a6 .8px,transparent .95px);background-size:100% 100%,18px 18px;background-position:center}
+#scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+#scene.hit{cursor:pointer}
+#scene[data-mode=measure]{cursor:crosshair}
+#scene[data-mode=pan]{cursor:move}
+#scene:active{cursor:grabbing}
+#molecule,.stagecontrols,.toolbar,#selection,#hover{position:absolute}
+#molecule{left:var(--pad);top:20px;max-width:calc(100% - 195px);pointer-events:none;color:#616f88;font-size:12.5px}
+#molecule strong{font-size:23px;color:#262e44;font-weight:650;line-height:1.1;letter-spacing:-.25px}
+#molecule .row{gap:11px}
+#molecule sub{font-size:.65em;vertical-align:-.23em}
+#molecule .legend{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:8px}
+.legend .element{font-size:12.5px;pointer-events:auto;gap:5px;color:#384660;font-weight:600}
+.legend span{color:#75829b;font-weight:400}
+.legend .element:hover{background:#ffffffad}
+.stagecontrols{top:20px;right:var(--pad);gap:8px}
+.compactselect select,.stagecontrols button{height:33px;border-radius:8px;font-size:12.5px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fffffff5;color:#46526a}
+.compactselect select{width:100px}
+.stagecontrols button{width:34px}
+.toolbar,#selection{bottom:23px;border:1px solid #dfe4ee;left:50%;transform:translateX(-50%);padding:5px;background:#fffe;box-shadow:0 4px 15px #3c4f8012,0 1px 3px #2b38720d;border-radius:11px;gap:3px}
+.toolbar .current,.toolbar .current:hover{color:var(--accent);background:var(--active)}
+.toolbar .current:first-child svg{fill:#ded4ff}
+#zoom{font-size:12px;font-weight:600;color:#46536c;height:29px;width:43px}
+#selection{display:flex;align-items:center;gap:8px;bottom:82px;max-width:96%;font-size:12.5px;white-space:nowrap;padding-left:12px;overflow:auto}
+#hover{pointer-events:none;padding:5px 9px;color:white;background:#27304ce8;border-radius:6px;font-size:12px}
+#cellbar{min-height:47px;border-top:1px solid var(--line);flex:none;gap:16px;padding:0 var(--pad);font-size:12.5px;color:#5f6c83;white-space:nowrap;font-variant-numeric:tabular-nums;overflow:auto}
+#cellbar b{color:#344058;font-weight:500}
+#cellbar .link{padding:5px 0}
+#grid{display:flex;flex-direction:column;flex:1;min-height:0}
+#tableTools,#paging{padding:12px 15px;gap:7px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.search{height:32px;gap:6px;width:auto;flex:1;min-width:110px}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;font-weight:500;background:var(--soft);color:var(--muted);z-index:1}
+td .square{width:24px;height:25px}
+td .i{width:15px;height:15px}
+tr.selected{background:var(--active)}
+tr:hover{background:#f6f5ff}
+td:first-child,th:first-child{padding-left:15px}
+#codefile{height:38px;background:#f9fafe;border-bottom:1px solid #eceff6;padding:0 var(--pad);gap:7px;font-size:12px;color:#647189}
+#codefile .i{width:15px;height:15px}
+#outname{font-weight:500;color:#45516b}
+#realtime{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:11.5px}
+#realtime b{width:6px;height:6px;background:#1bb281;border-radius:50%}
+#code{font:13px/1.8 var(--mono);padding:12px 0;position:relative;tab-size:2}
+#code pre{margin:0;min-width:max-content;font:inherit;counter-reset:line}
+.line{display:block;padding-right:15px;min-height:1.8em}
+.line:before{counter-increment:line;content:counter(line);display:inline-block;text-align:right;min-width:27px;margin:0 17px 0 6px;font-size:12px;color:#9ca7bb;user-select:none}
+.line:hover{background:#f5f6fc}
+.line.hl{background:#eeeaff}
+.kw{color:#2160a0}
+.seg{color:#7543cf;font-weight:600}
+.val{color:#1c795f}
+.num{color:#b45b25}
+#validation{height:47px;flex:none;border-radius:0;border-top:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--good);padding:0 var(--pad)}
+#validation:hover{background:var(--soft)}
+#validation span{color:var(--muted);font-weight:400;margin-left:auto}
+#validation .i:last-child{color:var(--muted);width:14px}
+.keyval b .i{height:14px;width:14px}
+.keyval b.pill{color:#6846bf}
+.keyval:hover b{color:inherit}
+#validation.warn,.warn{color:var(--warn)}
+#validation.bad,.bad{color:var(--bad)}
+#code .issues{font:13px/1.8 "Microsoft YaHei",sans-serif;white-space:normal;padding:12px var(--pad);overflow-wrap:anywhere}
+.issues p{margin-top:10px}
+footer{height:31px;border-top:1px solid var(--line);flex:none;padding:0 var(--pad);gap:14px;color:#758198;font-size:11.5px;background:#fafbfe}
+footer span{gap:5px}
+footer .sep{margin:0;height:12px}
+footer .i{width:14px;height:14px}
+#menu,dialog{border:1px solid var(--line);box-shadow:0 12px 38px #1f28561c,0 2px 8px #1f28560b;border-radius:12px;background:white;color:var(--text);padding:6px}
+#menu{margin:0;min-width:195px;max-height:80vh;font-size:13px;position:fixed;inset:auto}
+#menu button{width:100%;justify-content:flex-start;gap:9px;font-size:13px;padding:8px 11px}
+#menu .i{width:16px;height:16px}
+#menu small{color:var(--muted);display:block;padding:7px 11px;font-size:12px}
+#menu hr{border:0;height:1px;background:var(--line);margin:5px}
+dialog{padding:0;width:min(490px,93vw);max-height:90vh;border-radius:15px;box-shadow:0 24px 85px #14184230;overflow:auto}
+dialog::backdrop{background:#18204245;backdrop-filter:blur(2px)}
+dialog .head,dialog .actions{gap:9px;position:sticky;background:#fff;z-index:1}
+dialog .head{padding:14px 18px 14px 23px;border-bottom:1px solid var(--line);top:0}
+dialog .actions{border-top:1px solid var(--line);padding:15px 22px;bottom:0;justify-content:flex-end}
+dialog .contents{padding:19px 23px;overflow-wrap:anywhere}
+dialog .error{color:var(--bad);font-size:13px}
+dialog textarea{height:90px;padding:10px;font-size:12px}
+#drop{position:fixed;inset:10px;z-index:20;background:#f0edfff0;border:2px dashed var(--accent);color:var(--accent);border-radius:18px;display:grid;place-items:center;pointer-events:none}
+#drop div{display:grid;justify-items:center;gap:10px;font-size:18px;font-weight:600}
+#drop .i{width:44px;height:44px}
+#drop small{color:var(--muted);font-size:13px}
+#toast{position:fixed;max-width:90vw;bottom:48px;left:50%;transform:translateX(-50%);z-index:20;background:#202941f5;color:white;padding:11px 18px;border-radius:9px;font-size:13px;box-shadow:var(--shadow);pointer-events:none}
+#switcher{display:none}
+main[data-full] section:not(.full){display:none}
+main[data-full] section.full{display:flex;grid-column:1/-1}
+main[data-full] #code{font-size:14px}
+@media(max-height:810px){
+  header{height:58px}.paneltitle{height:48px}#settings .paneltitle{height:47px}
+  #tabs{height:35px}.group{padding:17px 0;gap:13px}.group .field{gap:5px}
+  .toolbar{bottom:16px}#cellbar,#validation{min-height:42px;height:42px}footer{height:28px}
+}
+@media(max-width:1180px){
+  main{grid-template-columns:270px minmax(0,1fr) 318px}
+  #code{font-size:12px}.line:before{margin:0 12px 0 4px;min-width:22px}
+  #views{gap:14px}#cellbar{gap:11px;font-size:12px}.tabs button{font-size:13px}
+  #model .paneltitle .square{width:26px}.paneltitle .sep{margin:0 2px}
+  .toolbar{gap:1px}.toolbar .square{width:29px}
+  .duo{gap:10px}
+}
+@media(max-height:780px){
+  .group{padding:14px 0;gap:11px}
+  .group .field{gap:4px}
+  .group input:not([type=checkbox]),.group select,.group .step,.group .inputwrap{height:34px}
+  #fields{padding-bottom:5px}
+}
+@media(max-width:970px){
+  header{gap:5px}.brand{font-size:18px}.brand svg{width:29px}
+  header .sep{margin:0 5px}.btn{padding:0 10px}#filename{max-width:20vw}
+  main{grid-template-columns:275px minmax(0,1fr)}
+  main #preview{display:none}
+  main[data-panel=preview] #preview{display:flex}
+  main[data-panel=preview] #model{display:none}
+  #switcher{display:flex;background:var(--soft);padding:4px 10px;justify-content:center;gap:10px;border-bottom:1px solid var(--line)}
+  #switcher button{padding:6px 15px;font-size:13px}
+  #switcher .current{color:var(--accent);background:var(--active);font-weight:600}
+  footer .hints,#help span{display:none}
+}
+@media(max-width:705px){
+  main{display:flex}main>section{display:none;flex:1}
+  main[data-panel=settings] #settings,main[data-panel=model] #model{display:flex}
+  .brand{font-size:0;gap:0}.brand svg,.brand span{margin:0}
+  header .sep,#save,#file .i:first-child{display:none}
+  header{padding:0 9px;gap:3px;height:54px}header .btn{font-size:12px;gap:5px;padding:0 8px}
+  header .btn.plain{padding:0 4px}#filename{font-size:12px;max-width:24vw}
+  #model .paneltitle{padding:0 9px;gap:2px}
+  .toolbar{gap:0}.toolbar .sep{margin:0 3px}
+  #molecule{left:13px;max-width:calc(100% - 170px)}#molecule .row{gap:6px;flex-wrap:wrap}
+  #molecule strong{font-size:18px}#molecule .legend{gap:6px;margin-top:5px}
+  #cellbar{gap:9px;padding:0 10px}#cellbar>.i{display:none}
+  footer{gap:8px;padding:0 9px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 42" width="35" height="37" aria-hidden="true">
+      <defs><linearGradient id="violet" x1="0" y1="0" x2="0.7" y2="1"><stop stop-color="#9273ff"/><stop offset="1" stop-color="#5630de"/></linearGradient></defs>
+      <path fill="url(#violet)" d="M17.2 1.4a5.8 5.8 0 0 1 5.6 0l13.4 7.7a5.6 5.6 0 0 1 2.8 4.8v14.2a5.6 5.6 0 0 1-2.8 4.8l-13.4 7.7a5.8 5.8 0 0 1-5.6 0L3.8 32.9A5.6 5.6 0 0 1 1 28.1V13.9a5.6 5.6 0 0 1 2.8-4.8Z"/>
+      <path fill="#4822ca" opacity=".48" d="M20 21.2 38.4 11l.6 2.9V28a5.6 5.6 0 0 1-2.8 4.8L22.8 40.6l-2.8.65Z"/>
+      <path d="m10.3 15.5 9.7 5.6 9.7-5.6M20 21.1v10.2" stroke="white" fill="none" stroke-width="2.4" />
+      <g fill="#fff"><circle cx="10" cy="15" r="3.5"/><circle cx="20" cy="21" r="3.7"/><circle cx="30" cy="15" r="3.5"/><circle cx="20" cy="32" r="3.5"/></g>
+    </svg>
+    CP2K <span>Studio</span>
+  </div>
+  <b class="sep"></b>
+  <button id="file" class="btn plain" title="示例结构与项目文件"><i data-i="FileBox"></i><span id="filename"></span><i data-i="ChevronDown"></i></button>
+  <div class="stretch"></div>
+  <button id="help" class="btn plain" title="使用说明"><i data-i="CircleHelp"></i><span>帮助</span></button>
+  <button id="save" class="btn plain square" title="保存项目和参数为 JSON"><i data-i="Save"></i></button>
+  <b class="sep compact"></b>
+  <button id="import" class="btn"><i data-i="FolderOpen"></i>导入结构</button>
+  <button id="download" class="btn primary"><i data-i="Download"></i>导出 .inp</button>
+  <input type="file" id="upload" multiple hidden>
+</header>
+<nav id="switcher"><button data-panel="settings">计算设置</button><button data-panel="model" class="current">结构</button><button data-panel="preview">输入预览</button></nav>
+<main data-panel="model">
+  <section id="settings">
+    <div class="row paneltitle"><i data-i="SlidersHorizontal"></i><h2>计算设置</h2><div class="stretch"></div><button class="square" id="reset" title="重置计算设置"><i data-i="RotateCcw"></i></button></div>
+    <div class="tabs" id="tabs">
+      <button data-tab="general" class="current">常规</button>
+      <button data-tab="electronic">电子结构</button>
+      <button data-tab="cell">晶胞与约束</button>
+    </div>
+    <div class="scroll" id="fields"></div>
+  </section>
+  <section id="model">
+    <div class="row paneltitle">
+      <div id="views" class="tabs">
+        <button class="current" data-view="canvas"><i data-i="Box"></i>结构视图</button>
+        <button data-view="table"><i data-i="Table2"></i>原子列表</button>
+      </div>
+      <div class="stretch"></div>
+      <button class="square" id="undo" title="撤销结构更改 (Ctrl+Z)" disabled><i data-i="Undo2"></i></button>
+      <button class="square" id="redo" title="重做结构更改 (Ctrl+Y)" disabled><i data-i="Redo2"></i></button>
+      <b class="sep"></b>
+      <button class="square" data-expand="model" title="展开结构视图"><i data-i="Maximize"></i></button>
+    </div>
+    <div id="stage">
+      <canvas id="scene" tabindex="0" aria-label="三维结构，拖动旋转，滚轮缩放，点击原子进行选择"></canvas>
+      <div id="molecule"></div>
+      <div class="stagecontrols row">
+        <label class="select compactselect"><select id="render" aria-label="模型样式"><option value="ball">球棍模型</option><option value="space">空间填充</option><option value="stick">棍状模型</option></select><i data-i="ChevronDown"></i></label>
+        <button class="square" title="显示选项与视角" id="display"><i data-i="Settings2"></i></button>
+      </div>
+      <div id="hover" hidden></div>
+      <div id="selection" hidden></div>
+      <div class="toolbar row">
+        <button class="square current" data-mode="rotate" title="旋转与选择 · 按 Shift 多选"><i data-i="MousePointer2"></i></button>
+        <button class="square" data-mode="pan" title="平移 · 也可按住右键拖动"><i data-i="Hand"></i></button>
+        <button class="square" data-mode="measure" title="测量两个原子的直线距离"><i data-i="Ruler"></i></button>
+        <b class="sep"></b>
+        <button class="square" id="less" title="缩小"><i data-i="Minus"></i></button>
+        <button id="zoom" title="适应窗口">100%</button>
+        <button class="square" id="more" title="放大"><i data-i="Plus"></i></button>
+        <b class="sep"></b>
+        <button class="square" id="fit" title="恢复初始视角"><i data-i="Scan"></i></button>
+      </div>
+    </div>
+    <div id="grid" hidden>
+      <div class="row" id="tableTools">
+        <label class="search"><i data-i="Search"></i><input id="filter" placeholder="元素或编号" aria-label="筛选原子"></label>
+        <button id="addAtom" class="btn small"><i data-i="Plus"></i>添加原子</button>
+        <button id="lockRows" class="btn small">固定所选</button>
+      </div>
+      <div id="rows" class="scroll"></div>
+      <div class="row" id="paging"></div>
+    </div>
+    <div id="cellbar" class="row"></div>
+  </section>
+  <section id="preview">
+    <div class="row paneltitle"><i data-i="CodeXml"></i><h2>输入预览</h2><div class="stretch"></div>
+      <button class="square" title="定位输入段" id="jump"><i data-i="List"></i></button>
+      <button class="square" title="复制输入文件" id="copy"><i data-i="Copy"></i></button>
+      <b class="sep"></b><button class="square" data-expand="preview" title="展开输入预览"><i data-i="Maximize"></i></button>
+    </div>
+    <div class="row" id="codefile"><i data-i="FileCode2"></i><strong id="outname"></strong><div class="stretch"></div><span id="realtime"><b></b>实时更新</span></div>
+    <div class="scroll" id="code" tabindex="0" aria-label="生成的 CP2K 文本"></div>
+    <button id="validation" class="row"></button>
+  </section>
+</main>
+<footer class="row">
+  <span><i data-i="ShieldCheck"></i>本地处理</span><b class="sep"></b><span>CP2K 2023.2</span>
+  <div class="stretch"></div>
+  <span class="hints"><i data-i="Mouse"></i>拖动旋转　滚轮缩放　Shift + 单击多选</span>
+  <div class="stretch"></div>
+  <span id="lines"></span><b class="sep"></b><span>UTF-8</span><span>LF</span>
+</footer>
+<div id="menu" popover></div>
+<dialog id="modal"></dialog>
+<div id="drop" hidden><div><i data-i="FolderInput"></i>松开以导入结构或项目<small>CIF · CAR · XSD · XYZ · POSCAR · CP2K · JSON</small></div></div>
+<div id="toast" hidden role="status"></div>
+<script>/*
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+globalThis.glyphs = {
+ "ArrowDownToLine": "<path d=\"M12 17V3\"/><path d=\"m6 11 6 6 6-6\"/><path d=\"M19 21H5\"/>",
+ "Upload": "<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>",
+ "FolderOpen": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>",
+ "ChevronDown": "<path d=\"m6 9 6 6 6-6\"/>",
+ "ChevronRight": "<path d=\"m9 18 6-6-6-6\"/>",
+ "ChevronUp": "<path d=\"m18 15-6-6-6 6\"/>",
+ "ChevronLeft": "<path d=\"m15 18-6-6 6-6\"/>",
+ "ChevronsUpDown": "<path d=\"m7 15 5 5 5-5\"/><path d=\"m7 9 5-5 5 5\"/>",
+ "Undo2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>",
+ "Redo2": "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>",
+ "RotateCcw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>",
+ "CircleHelp": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>",
+ "FileBox": "<path d=\"M14.5 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v3.8\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M11.7 14.2 7 17l-4.7-2.8\"/><path d=\"M3 13.1a2 2 0 0 0-.999 1.76v3.24a2 2 0 0 0 .969 1.78L6 21.7a2 2 0 0 0 2.03.01L11 19.9a2 2 0 0 0 1-1.76V14.9a2 2 0 0 0-.97-1.78L8 11.3a2 2 0 0 0-2.03-.01z\"/><path d=\"M7 17v5\"/>",
+ "FileCode2": "<path d=\"M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m5 16-3 3 3 3\"/><path d=\"m9 22 3-3-3-3\"/>",
+ "FileText": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>",
+ "Box": "<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/>",
+ "Boxes": "<path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z\"/><path d=\"m7 16.5-4.74-2.85\"/><path d=\"m7 16.5 5-3\"/><path d=\"M7 16.5v5.17\"/><path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z\"/><path d=\"m17 16.5-5-3\"/><path d=\"m17 16.5 4.74-2.85\"/><path d=\"M17 16.5v5.17\"/><path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z\"/><path d=\"M12 8 7.26 5.15\"/><path d=\"m12 8 4.74-2.85\"/><path d=\"M12 13.5V8\"/>",
+ "Layers3": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>",
+ "SlidersHorizontal": "<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>",
+ "Atom": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><path d=\"M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z\"/><path d=\"M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z\"/>",
+ "Orbit": "<path d=\"M20.341 6.484A10 10 0 0 1 10.266 21.85\"/><path d=\"M3.659 17.516A10 10 0 0 1 13.74 2.152\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"19\" cy=\"5\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/>",
+ "Beaker": "<path d=\"M4.5 3h15\"/><path d=\"M6 3v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3\"/><path d=\"M6 14h12\"/>",
+ "Settings2": "<path d=\"M14 17H5\"/><path d=\"M19 7h-9\"/><circle cx=\"17\" cy=\"17\" r=\"3\"/><circle cx=\"7\" cy=\"7\" r=\"3\"/>",
+ "Settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+ "Table2": "<path d=\"M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18\"/>",
+ "TableProperties": "<path d=\"M15 3v18\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M21 9H3\"/><path d=\"M21 15H3\"/>",
+ "CodeXml": "<path d=\"m18 16 4-4-4-4\"/><path d=\"m6 8-4 4 4 4\"/><path d=\"m14.5 4-5 16\"/>",
+ "Copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>",
+ "Check": "<path d=\"M20 6 9 17l-5-5\"/>",
+ "Maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>",
+ "Minimize": "<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>",
+ "Maximize2": "<path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"m3 21 7-7\"/><path d=\"M9 21H3v-6\"/>",
+ "Minimize2": "<path d=\"m14 10 7-7\"/><path d=\"M20 10h-6V4\"/><path d=\"m3 21 7-7\"/><path d=\"M4 14h6v6\"/>",
+ "PanelRight": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/>",
+ "PanelLeft": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/>",
+ "MoreHorizontal": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>",
+ "X": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>",
+ "Plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
+ "Minus": "<path d=\"M5 12h14\"/>",
+ "LockKeyhole": "<circle cx=\"12\" cy=\"16\" r=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M7 10V7a5 5 0 0 1 10 0v3\"/>",
+ "LockKeyholeOpen": "<circle cx=\"12\" cy=\"16\" r=\"1\"/><rect width=\"18\" height=\"12\" x=\"3\" y=\"10\" rx=\"2\"/><path d=\"M7 10V7a5 5 0 0 1 9.33-2.5\"/>",
+ "Trash2": "<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>",
+ "PlusCircle": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>",
+ "Pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>",
+ "Save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/>",
+ "Download": "<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>",
+ "Database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5V19A9 3 0 0 0 21 19V5\"/><path d=\"M3 12A9 3 0 0 0 21 12\"/>",
+ "Ruler": "<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\"/><path d=\"m14.5 12.5 2-2\"/><path d=\"m11.5 9.5 2-2\"/><path d=\"m8.5 6.5 2-2\"/><path d=\"m17.5 15.5 2-2\"/>",
+ "MousePointer2": "<path d=\"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z\"/>",
+ "MousePointer": "<path d=\"M12.586 12.586 19 19\"/><path d=\"M3.688 3.037a.497.497 0 0 0-.651.651l6.5 15.999a.501.501 0 0 0 .947-.062l1.569-6.083a2 2 0 0 1 1.448-1.479l6.124-1.579a.5.5 0 0 0 .063-.947z\"/>",
+ "Move": "<path d=\"M12 2v20\"/><path d=\"m15 19-3 3-3-3\"/><path d=\"m19 9 3 3-3 3\"/><path d=\"M2 12h20\"/><path d=\"m5 9-3 3 3 3\"/><path d=\"m9 5 3-3 3 3\"/>",
+ "Move3d": "<path d=\"M5 3v16h16\"/><path d=\"m5 19 6-6\"/><path d=\"m2 6 3-3 3 3\"/><path d=\"m18 16 3 3-3 3\"/>",
+ "Hand": "<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\"/><path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\"/><path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\"/><path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>",
+ "Rotate3d": "<path d=\"M16.466 7.5C15.643 4.237 13.952 2 12 2 9.239 2 7 6.477 7 12s2.239 10 5 10c.342 0 .677-.069 1-.2\"/><path d=\"m15.194 13.707 3.814 1.86-1.86 3.814\"/><path d=\"M19 15.57c-1.804.885-4.274 1.43-7 1.43-5.523 0-10-2.239-10-5s4.477-5 10-5c4.838 0 8.873 1.718 9.8 4\"/>",
+ "Scan": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/>",
+ "Focus": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/>",
+ "Diamond": "<path d=\"M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z\"/>",
+ "SquareDashed": "<path d=\"M5 3a2 2 0 0 0-2 2\"/><path d=\"M19 3a2 2 0 0 1 2 2\"/><path d=\"M21 19a2 2 0 0 1-2 2\"/><path d=\"M5 21a2 2 0 0 1-2-2\"/><path d=\"M9 3h1\"/><path d=\"M9 21h1\"/><path d=\"M14 3h1\"/><path d=\"M14 21h1\"/><path d=\"M3 9v1\"/><path d=\"M21 9v1\"/><path d=\"M3 14v1\"/><path d=\"M21 14v1\"/>",
+ "Search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>",
+ "Eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+ "EyeOff": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>",
+ "Tags": "<path d=\"M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z\"/><path d=\"M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193\"/><circle cx=\"10.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/>",
+ "Tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>",
+ "ZoomIn": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"11\" x2=\"11\" y1=\"8\" y2=\"14\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>",
+ "ZoomOut": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\"/><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\"/>",
+ "Camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>",
+ "Image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>",
+ "Waypoints": "<path d=\"m10.586 5.414-5.172 5.172\"/><path d=\"m18.586 13.414-5.172 5.172\"/><path d=\"M6 12h12\"/><circle cx=\"12\" cy=\"20\" r=\"2\"/><circle cx=\"12\" cy=\"4\" r=\"2\"/><circle cx=\"20\" cy=\"12\" r=\"2\"/><circle cx=\"4\" cy=\"12\" r=\"2\"/>",
+ "Crosshair": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\"/><line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\"/><line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\"/><line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\"/>",
+ "Info": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>",
+ "CircleCheck": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>",
+ "CircleAlert": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>",
+ "TriangleAlert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>",
+ "CircleX": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>",
+ "CircleDot": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>",
+ "BookOpen": "<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>",
+ "ArrowUpRight": "<path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/>",
+ "Ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>",
+ "Blend": "<circle cx=\"9\" cy=\"9\" r=\"7\"/><circle cx=\"15\" cy=\"15\" r=\"7\"/>",
+ "Shrink": "<path d=\"m15 15 6 6m-6-6v4.8m0-4.8h4.8\"/><path d=\"M9 19.8V15m0 0H4.2M9 15l-6 6\"/><path d=\"M15 4.2V9m0 0h4.8M15 9l6-6\"/><path d=\"M9 4.2V9m0 0H4.2M9 9 3 3\"/>",
+ "Expand": "<path d=\"m15 15 6 6\"/><path d=\"m15 9 6-6\"/><path d=\"M21 16v5h-5\"/><path d=\"M21 8V3h-5\"/><path d=\"M3 16v5h5\"/><path d=\"m3 21 6-6\"/><path d=\"M3 8V3h5\"/><path d=\"M9 9 3 3\"/>",
+ "BetweenHorizontalEnd": "<rect width=\"13\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><path d=\"m22 15-3-3 3-3\"/><rect width=\"13\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>",
+ "RefreshCw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>",
+ "PenLine": "<path d=\"M13 21h8\"/><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/>",
+ "Files": "<path d=\"M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8\"/><path d=\"M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z\"/><path d=\"M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1\"/>",
+ "UnfoldVertical": "<path d=\"M12 22v-6\"/><path d=\"M12 8V2\"/><path d=\"M4 12H2\"/><path d=\"M10 12H8\"/><path d=\"M16 12h-2\"/><path d=\"M22 12h-2\"/><path d=\"m15 19-3 3-3-3\"/><path d=\"m15 5-3-3-3 3\"/>",
+ "ArrowRight": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+ "Unlink": "<path d=\"m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71\"/><path d=\"m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71\"/><line x1=\"8\" x2=\"8\" y1=\"2\" y2=\"5\"/><line x1=\"2\" x2=\"5\" y1=\"8\" y2=\"8\"/><line x1=\"16\" x2=\"16\" y1=\"19\" y2=\"22\"/><line x1=\"19\" x2=\"22\" y1=\"16\" y2=\"16\"/>",
+ "Magnet": "<path d=\"m12 15 4 4\"/><path d=\"M2.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.029-6.029a1 1 0 1 1 3 3l-6.029 6.029a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.365-6.367A1 1 0 0 0 8.716 4.282z\"/><path d=\"m5 8 4 4\"/>",
+ "BoxSelect": "<path d=\"M5 3a2 2 0 0 0-2 2\"/><path d=\"M19 3a2 2 0 0 1 2 2\"/><path d=\"M21 19a2 2 0 0 1-2 2\"/><path d=\"M5 21a2 2 0 0 1-2-2\"/><path d=\"M9 3h1\"/><path d=\"M9 21h1\"/><path d=\"M14 3h1\"/><path d=\"M14 21h1\"/><path d=\"M3 9v1\"/><path d=\"M21 9v1\"/><path d=\"M3 14v1\"/><path d=\"M21 14v1\"/>",
+ "Grid2x2": "<path d=\"M12 3v18\"/><path d=\"M3 12h18\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/>",
+ "Grid3x3": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M3 15h18\"/><path d=\"M9 3v18\"/><path d=\"M15 3v18\"/>",
+ "Link2": "<path d=\"M9 17H7A5 5 0 0 1 7 7h2\"/><path d=\"M15 7h2a5 5 0 1 1 0 10h-2\"/><line x1=\"8\" x2=\"16\" y1=\"12\" y2=\"12\"/>",
+ "Calculator": "<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>",
+ "ListFilter": "<path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/>",
+ "List": "<path d=\"M3 5h.01\"/><path d=\"M3 12h.01\"/><path d=\"M3 19h.01\"/><path d=\"M8 5h13\"/><path d=\"M8 12h13\"/><path d=\"M8 19h13\"/>",
+ "TreePine": "<path d=\"m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z\"/><path d=\"M12 22v-3\"/>",
+ "Binary": "<rect x=\"14\" y=\"14\" width=\"4\" height=\"6\" rx=\"2\"/><rect x=\"6\" y=\"4\" width=\"4\" height=\"6\" rx=\"2\"/><path d=\"M6 20h4\"/><path d=\"M14 10h4\"/><path d=\"M6 14h2v6\"/><path d=\"M14 4h2v6\"/>",
+ "Activity": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>",
+ "HardDrive": "<path d=\"M10 16h.01\"/><path d=\"M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/><path d=\"M21.946 12.013H2.054\"/><path d=\"M6 16h.01\"/>",
+ "Cpu": "<path d=\"M12 20v2\"/><path d=\"M12 2v2\"/><path d=\"M17 20v2\"/><path d=\"M17 2v2\"/><path d=\"M2 12h2\"/><path d=\"M2 17h2\"/><path d=\"M2 7h2\"/><path d=\"M20 12h2\"/><path d=\"M20 17h2\"/><path d=\"M20 7h2\"/><path d=\"M7 20v2\"/><path d=\"M7 2v2\"/><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\"/>",
+ "ShieldCheck": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>",
+ "Monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>",
+ "Mouse": "<rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"7\"/><path d=\"M12 6v4\"/>",
+ "Cuboid": "<path d=\"M10 22v-8\"/><path d=\"M2.336 8.89 10 14l11.715-7.029\"/><path d=\"M22 14a2 2 0 0 1-.971 1.715l-10 6a2 2 0 0 1-2.138-.05l-6-4A2 2 0 0 1 2 16v-6a2 2 0 0 1 .971-1.715l10-6a2 2 0 0 1 2.138.05l6 4A2 2 0 0 1 22 8z\"/>",
+ "Shapes": "<path d=\"M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"3.5\"/>",
+ "PanelRightClose": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/><path d=\"m8 9 3 3-3 3\"/>",
+ "PanelRightOpen": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/><path d=\"m10 15-3-3 3-3\"/>",
+ "FolderInput": "<path d=\"M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1\"/><path d=\"M2 13h10\"/><path d=\"m9 16 3-3-3-3\"/>",
+ "FileUp": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 12v6\"/><path d=\"m15 15-3-3-3 3\"/>",
+ "FileDown": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>",
+ "ClipboardPaste": "<path d=\"M11 14h10\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v1.344\"/><path d=\"m17 18 4-4-4-4\"/><path d=\"M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 1.793-1.113\"/><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>",
+ "Gauge": "<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>",
+ "Menu": "<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>",
+ "CheckCheck": "<path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/>"
+};
+
+;
+// Generated from CP2K v2023.2 by tests/build-basis.cjs. See tests/basis.md.
+(() => {
+  globalThis.CPData = { version: '2023.2', elements: {
+    H: [{"basis":"DZVP-MOLOPT-GTH-q1","potential":"GTH-PBE-q1","file":"BASIS_MOLOPT"},{"basis":"DZVP-MOLOPT-SR-GTH-q1","potential":"GTH-PBE-q1","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-GTH-q1","potential":"GTH-PBE-q1","file":"BASIS_MOLOPT"},{"basis":"TZV2P-MOLOPT-GTH-q1","potential":"GTH-PBE-q1","file":"BASIS_MOLOPT"},{"basis":"TZV2PX-MOLOPT-GTH-q1","potential":"GTH-PBE-q1","file":"BASIS_MOLOPT"}],
+    He: [{"basis":"DZVP-MOLOPT-SR-GTH-q2","potential":"GTH-PBE-q2","file":"BASIS_MOLOPT"}],
+    Li: [{"basis":"DZVP-MOLOPT-SR-GTH-q3","potential":"GTH-PBE-q3","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q3","potential":"GTH-PBE-q3","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q3","potential":"GTH-PBE-q3","file":"BASIS_MOLOPT_UCL"}],
+    Be: [{"basis":"DZVP-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT_UCL"}],
+    B: [{"basis":"DZVP-MOLOPT-SR-GTH-q3","potential":"GTH-PBE-q3","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q3","potential":"GTH-PBE-q3","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q3","potential":"GTH-PBE-q3","file":"BASIS_MOLOPT_UCL"}],
+    C: [{"basis":"DZVP-MOLOPT-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"},{"basis":"DZVP-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"},{"basis":"TZV2P-MOLOPT-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"},{"basis":"TZV2PX-MOLOPT-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"}],
+    N: [{"basis":"DZVP-MOLOPT-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"},{"basis":"DZVP-MOLOPT-SR-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"},{"basis":"TZV2P-MOLOPT-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"},{"basis":"TZV2PX-MOLOPT-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"}],
+    O: [{"basis":"DZVP-MOLOPT-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"},{"basis":"DZVP-MOLOPT-SR-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"},{"basis":"TZV2P-MOLOPT-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"},{"basis":"TZV2PX-MOLOPT-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"}],
+    F: [{"basis":"DZVP-MOLOPT-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"},{"basis":"DZVP-MOLOPT-SR-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"},{"basis":"TZV2P-MOLOPT-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"},{"basis":"TZV2PX-MOLOPT-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"}],
+    Ne: [{"basis":"DZVP-MOLOPT-SR-GTH-q8","potential":"GTH-PBE-q8","file":"BASIS_MOLOPT"}],
+    Na: [{"basis":"DZVP-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT"},{"basis":"DZVPd-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVPd-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2Pd-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT_UCL"}],
+    Mg: [{"basis":"DZVP-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT"},{"basis":"DZVPd-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVPd-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2Pd-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT_UCL"}],
+    Al: [{"basis":"DZVP-MOLOPT-SR-GTH-q3","potential":"GTH-PBE-q3","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q3","potential":"GTH-PBE-q3","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q3","potential":"GTH-PBE-q3","file":"BASIS_MOLOPT_UCL"}],
+    Si: [{"basis":"DZVP-MOLOPT-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"},{"basis":"DZVP-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"},{"basis":"TZV2P-MOLOPT-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"},{"basis":"TZV2PX-MOLOPT-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"}],
+    P: [{"basis":"DZVP-MOLOPT-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"},{"basis":"DZVP-MOLOPT-SR-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"},{"basis":"TZV2P-MOLOPT-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"},{"basis":"TZV2PX-MOLOPT-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"}],
+    S: [{"basis":"DZVP-MOLOPT-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"},{"basis":"DZVP-MOLOPT-SR-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"},{"basis":"TZV2P-MOLOPT-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"},{"basis":"TZV2PX-MOLOPT-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"}],
+    Cl: [{"basis":"DZVP-MOLOPT-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"},{"basis":"DZVP-MOLOPT-SR-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"},{"basis":"TZV2P-MOLOPT-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"},{"basis":"TZV2PX-MOLOPT-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"}],
+    Ar: [{"basis":"DZVP-MOLOPT-SR-GTH-q8","potential":"GTH-PBE-q8","file":"BASIS_MOLOPT"}],
+    K: [{"basis":"DZVP-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT_UCL"}],
+    Ca: [{"basis":"DZVP-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT_UCL"}],
+    Sc: [{"basis":"DZVP-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"}],
+    Ti: [{"basis":"DZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"}],
+    V: [{"basis":"DZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"}],
+    Cr: [{"basis":"DZVP-MOLOPT-SR-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT_UCL"}],
+    Mn: [{"basis":"DZVP-MOLOPT-SR-GTH-q15","potential":"GTH-PBE-q15","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q15","potential":"GTH-PBE-q15","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q15","potential":"GTH-PBE-q15","file":"BASIS_MOLOPT_UCL"}],
+    Fe: [{"basis":"DZVP-MOLOPT-SR-GTH-q16","potential":"GTH-PBE-q16","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q16","potential":"GTH-PBE-q16","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q16","potential":"GTH-PBE-q16","file":"BASIS_MOLOPT_UCL"}],
+    Co: [{"basis":"DZVP-MOLOPT-SR-GTH-q17","potential":"GTH-PBE-q17","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q17","potential":"GTH-PBE-q17","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q17","potential":"GTH-PBE-q17","file":"BASIS_MOLOPT_UCL"}],
+    Ni: [{"basis":"DZVP-MOLOPT-SR-GTH-q18","potential":"GTH-PBE-q18","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q18","potential":"GTH-PBE-q18","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q18","potential":"GTH-PBE-q18","file":"BASIS_MOLOPT_UCL"}],
+    Cu: [{"basis":"DZVP-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT"},{"basis":"DZVP-MOLOPT-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"}],
+    Zn: [{"basis":"DZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"}],
+    Ga: [{"basis":"DZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"}],
+    Ge: [{"basis":"DZVP-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT_UCL"}],
+    As: [{"basis":"DZVP-MOLOPT-SR-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT_UCL"}],
+    Se: [{"basis":"DZVP-MOLOPT-SR-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT_UCL"}],
+    Br: [{"basis":"DZVP-MOLOPT-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT_UCL"},{"basis":"DZVP-MOLOPT-SR-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2PX-MOLOPT-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT_UCL"}],
+    Kr: [{"basis":"DZVP-MOLOPT-SR-GTH-q8","potential":"GTH-PBE-q8","file":"BASIS_MOLOPT"}],
+    Rb: [{"basis":"DZVP-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT_UCL"}],
+    Sr: [{"basis":"DZVP-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT_UCL"}],
+    Y: [{"basis":"DZVP-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"}],
+    Zr: [{"basis":"DZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"}],
+    Nb: [{"basis":"DZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"}],
+    Mo: [{"basis":"DZVP-MOLOPT-SR-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT_UCL"}],
+    Tc: [{"basis":"DZVP-MOLOPT-SR-GTH-q15","potential":"GTH-PBE-q15","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q15","potential":"GTH-PBE-q15","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q15","potential":"GTH-PBE-q15","file":"BASIS_MOLOPT_UCL"}],
+    Ru: [{"basis":"DZVP-MOLOPT-SR-GTH-q16","potential":"GTH-PBE-q16","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q16","potential":"GTH-PBE-q16","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q16","potential":"GTH-PBE-q16","file":"BASIS_MOLOPT_UCL"}],
+    Rh: [{"basis":"DZVP-MOLOPT-SR-GTH-q17","potential":"GTH-PBE-q17","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q17","potential":"GTH-PBE-q17","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q17","potential":"GTH-PBE-q17","file":"BASIS_MOLOPT_UCL"}],
+    Pd: [{"basis":"DZVP-MOLOPT-SR-GTH-q18","potential":"GTH-PBE-q18","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q18","potential":"GTH-PBE-q18","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q18","potential":"GTH-PBE-q18","file":"BASIS_MOLOPT_UCL"}],
+    Ag: [{"basis":"DZVP-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"}],
+    Cd: [{"basis":"DZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"}],
+    In: [{"basis":"DZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"}],
+    Sn: [{"basis":"DZVP-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT_UCL"}],
+    Sb: [{"basis":"DZVP-MOLOPT-SR-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT_UCL"}],
+    Te: [{"basis":"DZVP-MOLOPT-SR-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT_UCL"}],
+    I: [{"basis":"DZVP-MOLOPT-SR-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT_UCL"}],
+    Xe: [{"basis":"DZVP-MOLOPT-SR-GTH-q8","potential":"GTH-PBE-q8","file":"BASIS_MOLOPT"}],
+    Cs: [{"basis":"DZVP-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q9","potential":"GTH-PBE-q9","file":"BASIS_MOLOPT_UCL"}],
+    Ba: [{"basis":"DZVP-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q10","potential":"GTH-PBE-q10","file":"BASIS_MOLOPT_UCL"}],
+    La: [{"basis":"DZVP-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"}],
+    Ce: [{"basis":"DZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"}],
+    Pr: [{"basis":"DZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"}],
+    Nd: [{"basis":"DZVP-MOLOPT-SR-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT_UCL"}],
+    Pm: [{"basis":"DZVP-MOLOPT-SR-GTH-q15","potential":"GTH-PBE-q15","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q15","potential":"GTH-PBE-q15","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q15","potential":"GTH-PBE-q15","file":"BASIS_MOLOPT_UCL"}],
+    Sm: [{"basis":"DZVP-MOLOPT-SR-GTH-q16","potential":"GTH-PBE-q16","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q16","potential":"GTH-PBE-q16","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q16","potential":"GTH-PBE-q16","file":"BASIS_MOLOPT_UCL"}],
+    Eu: [{"basis":"DZVP-MOLOPT-SR-GTH-q17","potential":"GTH-PBE-q17","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q17","potential":"GTH-PBE-q17","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q17","potential":"GTH-PBE-q17","file":"BASIS_MOLOPT_UCL"}],
+    Gd: [{"basis":"DZVP-MOLOPT-SR-GTH-q18","potential":"GTH-PBE-q18","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q18","potential":"GTH-PBE-q18","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q18","potential":"GTH-PBE-q18","file":"BASIS_MOLOPT_UCL"}],
+    Tb: [{"basis":"DZVP-MOLOPT-SR-GTH-q19","potential":"GTH-PBE-q19","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q19","potential":"GTH-PBE-q19","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q19","potential":"GTH-PBE-q19","file":"BASIS_MOLOPT_UCL"}],
+    Dy: [{"basis":"DZVP-MOLOPT-SR-GTH-q20","potential":"GTH-PBE-q20","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q20","potential":"GTH-PBE-q20","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q20","potential":"GTH-PBE-q20","file":"BASIS_MOLOPT_UCL"}],
+    Ho: [{"basis":"DZVP-MOLOPT-SR-GTH-q21","potential":"GTH-PBE-q21","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q21","potential":"GTH-PBE-q21","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q21","potential":"GTH-PBE-q21","file":"BASIS_MOLOPT_UCL"}],
+    Er: [{"basis":"DZVP-MOLOPT-SR-GTH-q22","potential":"GTH-PBE-q22","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q22","potential":"GTH-PBE-q22","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q22","potential":"GTH-PBE-q22","file":"BASIS_MOLOPT_UCL"}],
+    Tm: [{"basis":"DZVP-MOLOPT-SR-GTH-q23","potential":"GTH-PBE-q23","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q23","potential":"GTH-PBE-q23","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q23","potential":"GTH-PBE-q23","file":"BASIS_MOLOPT_UCL"}],
+    Yb: [{"basis":"DZVP-MOLOPT-SR-GTH-q24","potential":"GTH-PBE-q24","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q24","potential":"GTH-PBE-q24","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q24","potential":"GTH-PBE-q24","file":"BASIS_MOLOPT_UCL"}],
+    Lu: [{"basis":"DZVP-MOLOPT-SR-GTH-q25","potential":"GTH-PBE-q25","file":"BASIS_MOLOPT_UCL"},{"basis":"TZVP-MOLOPT-SR-GTH-q25","potential":"GTH-PBE-q25","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q25","potential":"GTH-PBE-q25","file":"BASIS_MOLOPT_UCL"}],
+    Hf: [{"basis":"DZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"}],
+    Ta: [{"basis":"DZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"}],
+    W: [{"basis":"DZVP-MOLOPT-SR-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT_UCL"}],
+    Re: [{"basis":"DZVP-MOLOPT-SR-GTH-q15","potential":"GTH-PBE-q15","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q15","potential":"GTH-PBE-q15","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q15","potential":"GTH-PBE-q15","file":"BASIS_MOLOPT_UCL"}],
+    Os: [{"basis":"DZVP-MOLOPT-SR-GTH-q16","potential":"GTH-PBE-q16","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q16","potential":"GTH-PBE-q16","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q16","potential":"GTH-PBE-q16","file":"BASIS_MOLOPT_UCL"}],
+    Ir: [{"basis":"DZVP-MOLOPT-SR-GTH-q17","potential":"GTH-PBE-q17","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q17","potential":"GTH-PBE-q17","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q17","potential":"GTH-PBE-q17","file":"BASIS_MOLOPT_UCL"}],
+    Pt: [{"basis":"DZVP-MOLOPT-SR-GTH-q18","potential":"GTH-PBE-q18","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q18","potential":"GTH-PBE-q18","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q18","potential":"GTH-PBE-q18","file":"BASIS_MOLOPT_UCL"}],
+    Au: [{"basis":"DZVP-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q11","potential":"GTH-PBE-q11","file":"BASIS_MOLOPT_UCL"}],
+    Hg: [{"basis":"DZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q12","potential":"GTH-PBE-q12","file":"BASIS_MOLOPT_UCL"}],
+    Tl: [{"basis":"DZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q13","potential":"GTH-PBE-q13","file":"BASIS_MOLOPT_UCL"}],
+    Pb: [{"basis":"DZVP-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q4","potential":"GTH-PBE-q4","file":"BASIS_MOLOPT_UCL"}],
+    Bi: [{"basis":"DZVP-MOLOPT-SR-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q5","potential":"GTH-PBE-q5","file":"BASIS_MOLOPT_UCL"}],
+    Po: [{"basis":"DZVP-MOLOPT-SR-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q6","potential":"GTH-PBE-q6","file":"BASIS_MOLOPT_UCL"}],
+    At: [{"basis":"DZVP-MOLOPT-SR-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT"},{"basis":"TZVP-MOLOPT-SR-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT_UCL"},{"basis":"TZV2P-MOLOPT-SR-GTH-q7","potential":"GTH-PBE-q7","file":"BASIS_MOLOPT_UCL"}],
+    Rn: [{"basis":"DZVP-MOLOPT-SR-GTH-q8","potential":"GTH-PBE-q8","file":"BASIS_MOLOPT"}],
+    U: [{"basis":"DZVP-MOLOPT-GTH-q14","potential":"GTH-PBE-q14","file":"BASIS_MOLOPT"}]
+  } };
+})();
+
+;
+// Offline structure import. Coordinates and cell vectors are in Å. Indices start at 1.
+(() => {
+  'use strict';
+  const MAX_ATOMS = 10000;
+  const elements = ('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr ' +
+    'Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu ' +
+    'Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg ' +
+    'Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og').split(' ');
+  function check(ok, message) { if (!ok) throw new Error(message); }
+  function count(n) {
+    check(Number.isSafeInteger(n) && n > 0, '请提供至少含一个原子的结构。');
+    check(n <= MAX_ATOMS, '结构超过 10,000 个原子，请缩小模型后重新导入。');
+    return n;
+  }
+  function element(value, label = false) {
+    const v = String(value ?? '').trim();
+    const m = v.match(label ? /^([A-Za-z]{1,2})(?=$|[^A-Za-z])/ : /^([A-Za-z]{1,2})$/);
+    const el = m && (m[1][0].toUpperCase() + m[1].slice(1).toLowerCase());
+    check(el && elements.includes(el), '无法识别元素「' + v.slice(0, 32) + '」，请使用标准元素符号。');
+    return el;
+  }
+  function num(value, title = '坐标') {
+    let v = String(value ?? '').trim().replace(/\(\d+\)(?=[EeDd]|$)/, '').replace(/[dD]/, 'E');
+    const fraction = v.match(/^([+-]?\d+)\/(\d+)$/);
+    const n = fraction ? Number(fraction[1]) / Number(fraction[2])
+      : /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?$/.test(v) ? Number(v) : NaN;
+    check(Number.isFinite(n), title + '缺失或无效「' + v.slice(0, 32) + '」。');
+    return n;
+  }
+  const triple = (fields, title = '坐标') => [0, 1, 2].map(i => num(fields[i], title));
+  const atom = (el, [x, y, z]) => ({ el, x, y, z });
+  const cart = (p, c) => [0, 1, 2].map(i => p[0] * c[0][i] + p[1] * c[1][i] + p[2] * c[2][i]);
+  const det = ([a, b, c]) => a[0] * (b[1]*c[2] - b[2]*c[1])
+    - a[1] * (b[0]*c[2] - b[2]*c[0]) + a[2] * (b[0]*c[1] - b[1]*c[0]);
+  function validCell(c) {
+    const v = det(c);
+    check(Number.isFinite(v) && Math.abs(v) > 1e-9, '晶胞体积为零或无效，请检查晶格向量。');
+    return c;
+  }
+  function abc([a,b,c], angles = [90,90,90]) {
+    check(a > 0 && b > 0 && c > 0, '晶胞边长必须大于零。');
+    check(angles.every(n => n > 0 && n < 180), '晶胞夹角必须在 0° 和 180° 之间。');
+    const [al,be,ga] = angles.map(n => n * Math.PI / 180);
+    const cos = x => x === Math.PI / 2 ? 0 : Math.cos(x);
+    const x = cos(be), y = (cos(al) - x*cos(ga)) / Math.sin(ga);
+    check(1 - x*x - y*y > 0, '晶胞夹角组合无效，无法构造三维晶胞。');
+    return validCell([[a,0,0], [b*cos(ga), b*Math.sin(ga), 0], [c*x, c*y, c*Math.sqrt(1 - x*x - y*y)]]);
+  }
+
+  // CIF 1.1 loop rows may span lines. Quoted values are always data, even if
+  // they happen to start with "_", "loop_", or "data_".
+  function cifBlocks(text) {
+    const lines = text.split('\n'), tokens = [];
+    for (let l = 0; l < lines.length; l++) {
+      const s = lines[l];
+      if (s[0] === ';') {
+        const start = l;
+        while (++l < lines.length && lines[l][0] !== ';') {}
+        check(l < lines.length, 'CIF 多行文本未闭合。');
+        tokens.push({ value: lines.slice(start,l).join('\n').slice(1) });
+        continue;
+      }
+      let i = 0;
+      while (i < s.length) {
+        if (/\s/.test(s[i])) { i++; continue; }
+        if (s[i] === '#') break;
+        if (s[i] === '"' || s[i] === "'") {
+          const q = s[i++], start = i;
+          while (i < s.length && !(s[i] === q && (i + 1 === s.length || /\s/.test(s[i + 1])))) i++;
+          check(i < s.length, 'CIF 第 ' + (l + 1) + ' 行引号未闭合。');
+          tokens.push({value: s.slice(start, i++)});
+        } else {
+          const start = i;
+          while (i < s.length && !/\s/.test(s[i])) i++;
+          const value = s.slice(start, i);
+          if (/^(?:_|data_|loop_$|stop_$|save_|global_$)/i.test(value))
+            tokens.push({key: value.toLowerCase().replace(/\./g, '_')});
+          else tokens.push({value});
+        }
+      }
+    }
+    const blocks = [];
+    const newBlock = () => {
+      const block = { fields: new Map(), loops: [] };
+      blocks.push(block);
+      return block;
+    };
+    let block = newBlock(), i = 0;
+    while (i < tokens.length) {
+      const key = tokens[i++].key;
+      check(key, 'CIF 出现多余数据，请检查字段或引号。');
+      if (key.startsWith('data_')) block = newBlock();
+      else if (key === 'loop_') {
+        const heads = [], rows = [];
+        while (tokens[i]?.key?.startsWith('_')) heads.push(tokens[i++].key);
+        check(heads.length && new Set(heads).size === heads.length, 'CIF 表头缺失或重复。');
+        while (i < tokens.length && !tokens[i].key) {
+          const row = [];
+          for (let j = 0; j < heads.length; j++) {
+            check(tokens[i] && !tokens[i].key, 'CIF 表格列数不符，请检查 ' + heads[0] + '。');
+            row.push(tokens[i++].value);
+          }
+          rows.push(row);
+        }
+        block.loops.push({heads, rows});
+      } else if (key.startsWith('_')) {
+        check(tokens[i] && !tokens[i].key, 'CIF 缺少 ' + key + ' 的值。');
+        block.fields.set(key, tokens[i++].value);
+      } else check(key === 'stop_', '暂不支持此 CIF 数据块，请导出单一结构的 CIF。');
+    }
+    return blocks;
+  }
+
+  // Parse the crystallographic affine map W*x + w as signed terms. Input
+  // never becomes executable code. Operations are in fractional coordinates.
+  function operation(value) {
+    const error = 'CIF 对称操作无效或不支持「' + value.slice(0, 48) + '」。请导出完整 P1 晶胞。';
+    const axes = value.toLowerCase().replace(/\s/g, '').replace(/−/g, '-').split(',');
+    check(axes.length === 3, error);
+    const matrix = axes.map(axis => {
+      const row = [0,0,0,0], terms = axis.match(/[+-]?[^+-]+/g);
+      check(terms && terms.join('') === axis && terms.length <= 6, error);
+      for (const term of terms) {
+        const sign = term.startsWith('-') ? -1 : 1;
+        const v = term.replace(/^[+-]/, '');
+        const idx = ['x','y','z'].indexOf(v);
+        if (idx >= 0) row[idx] += sign;
+        else {
+          check(/^(?:\d+\/\d+|\d+\.?\d*|\.\d+)$/.test(v), error);
+          row[3] += sign * num(v, '对称操作');
+        }
+      }
+      return row;
+    });
+    check(Math.abs(det(matrix)) === 1, error);
+    return matrix;
+  }
+  const wrap = v => v - Math.floor(v);
+  function cifOps({fields, loops}, warnings) {
+    const names = ['_space_group_symop_operation_xyz','_symmetry_equiv_pos_as_xyz'];
+    const group = [...fields].filter(([k,v]) =>
+      /^_(?:space_group_(?:it_number|name_h-m(?:_alt|_ref|_full)?|name_hall)|symmetry_(?:int_tables_number|space_group_name_h-m|space_group_name_hall))$/.test(k)
+      && v !== '?' && v !== '.');
+    const p1 = group.every(([,v]) => /^(?:1|p1|p111)$/i.test(v.replace(/\s/g, '')));
+    let values = [];
+    for (const name of names) {
+      const table = loops.find(({heads}) => heads.includes(name));
+      if (table) values = table.rows.map(row => row[table.heads.indexOf(name)]);
+      else if (fields.has(name)) values = [fields.get(name)];
+      if (values.length) break;
+    }
+    if (!values.length && !group.length) warnings.push('CIF 未声明空间群或对称操作，按已展开的 P1 晶胞读取。');
+    check(values.length <= 384, 'CIF 对称操作过多，请导出 P1 晶胞。');
+    const ops = (values.length ? values : ['x,y,z']).map(operation);
+    const identity = op => op.every((row,i) => row.slice(0,3).every((v,j) => v === Number(i === j)) && Number.isInteger(row[3]));
+    check(ops.some(identity) && (p1 || ops.some(op => !identity(op))),
+      'CIF 的空间群缺少完整对称操作，请先展开为 P1 或导出带对称操作的 CIF。');
+    check(!group.length || !p1 || ops.every(identity), 'CIF 声明了 P1，但对称操作与之冲突。');
+    return ops;
+  }
+
+  function parseCIF(text, warnings) {
+    const structures = [];
+    for (const block of cifBlocks(text)) {
+      for (const loop of block.loops) {
+        if (loop.heads.includes('_atom_site_fract_x') || loop.heads.includes('_atom_site_cartn_x')) {
+          structures.push({block, ...loop});
+        }
+      }
+    }
+    check(structures.length, 'CIF 未找到原子坐标表，请检查 _atom_site_fract_x 等字段。');
+    check(structures.length === 1, 'CIF 中包含多个结构，请拆分后逐个导入。');
+    const {block, heads, rows} = structures[0], fields = block.fields;
+    count(rows.length);
+    const lengths = ['a','b','c'].map(k => num(fields.get('_cell_length_' + k), '晶胞边长 ' + k));
+    const angles = ['alpha','beta','gamma'].map(k => num(fields.get('_cell_angle_' + k), '晶胞夹角 ' + k));
+    const cell = abc(lengths, angles);
+    const ops = cifOps(block, warnings);
+    const col = key => heads.indexOf('_atom_site_' + key);
+    const frac = col('fract_x') >= 0;
+    const coords = ['x','y','z'].map(s => col((frac ? 'fract_' : 'cartn_') + s));
+    const elem = col('type_symbol'), label = col('label'), occ = col('occupancy');
+    const mult = Math.max(col('site_symmetry_multiplicity'), col('symmetry_multiplicity'));
+    check(coords.every(i => i >= 0) && (elem >= 0 || label >= 0), 'CIF 缺少元素符号、标签或完整的三列原子坐标。');
+    if (!frac) check(![...fields.keys()].some(k => k.includes('_transf_')), 'CIF 含坐标转换矩阵，请改用分数坐标。');
+    const atoms = [], seen = new Map();
+    const [a,b,c] = cell;
+    // Periodic bins locate duplicates across opposite faces, including special positions.
+    const bins = 100000;
+    const key = (i,j,k) => ((i+bins)%bins*bins + (j+bins)%bins)*bins + (k+bins)%bins;
+    function add(el, p, site) {
+      const [i,j,k] = p.map(v => Math.floor(wrap(v)*bins));
+      for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (let dk = -1; dk <= 1; dk++) {
+        const prev = seen.get(key(i+di,j+dj,k+dk));
+        if (!prev || !p.every((v,d) => Math.abs(v-prev.p[d]-Math.round(v-prev.p[d])) < 1/bins)) continue;
+        check(prev.site === site, 'CIF 不同原子位点在周期边界下重叠，请检查占位和对称操作。');
+        return;
+      }
+      count(atoms.length + 1);
+      seen.set(key(i,j,k), {p,site});
+      atoms.push(atom(el, cart(p, cell)));
+    }
+    for (const [index,row] of rows.entries()) {
+      const site = row[label] || String(index + 1);
+      if (occ >= 0) {
+        const occupancy = num(row[occ], '原子 ' + site + ' 的占位率');
+        check(Math.abs(occupancy - 1) < 1e-8,
+          '原子 ' + site + ' 的占位率为 ' + occupancy + '。部分占位不能直接用于计算，请先建立显式有序结构或 SQS。');
+      }
+      const el = element(row[elem >= 0 ? elem : label], true);
+      let p = coords.map(i => num(row[i]));
+      if (!frac) {
+        const z = p[2]/c[2], y = (p[1] - z*c[1])/b[1];
+        p = [(p[0] - z*c[0] - y*b[0])/a[0], y, z];
+      }
+      const before = atoms.length;
+      if (ops.length === 1) add(el, p, index);
+      else for (const op of ops) add(el, op.map(([x,y,z,t]) => wrap(x*p[0] + y*p[1] + z*p[2] + t)), index);
+      if (mult >= 0 && !['.','?'].includes(row[mult])) {
+        check(atoms.length - before === num(row[mult], '位点多重度'),
+          '位点 ' + site + ' 展开后的原子数与声明的多重度不符，请检查对称操作或导出 P1。');
+      }
+    }
+    if (ops.length > 1) warnings.push('已按 ' + ops.length + ' 条对称操作将 ' + rows.length + ' 个位点展开为 ' + atoms.length + ' 个原子。');
+    return { atoms, cell, format:'CIF' };
+  }
+
+  const fields = line => line.trim().split(/\s+/);
+  function bool(word) {
+    if (/^(?:\.?t(?:rue)?\.?|1|yes|on)$/i.test(word)) return true;
+    check(/^(?:\.?f(?:alse)?\.?|0|no|off)$/i.test(word), '无法识别逻辑值「' + word + '」。');
+    return false;
+  }
+  function parseXYZ(text, warnings) {
+    // Identify the last complete frame before decoding any coordinates.
+    const lines = text.trim().split('\n');
+    let i = 0, frame, frames = 0;
+    while (i < lines.length) {
+      if (!lines[i].trim()) { i++; continue; }
+      check(/^\d+$/.test(lines[i].trim()), 'XYZ 第 ' + (i+1) + ' 行应为原子数。');
+      const n = count(Number(lines[i]));
+      if (i + n + 2 > lines.length || (frame && fields(lines[i+n+1]).length < 4 && i+n+2 === lines.length)) {
+        check(frame, 'XYZ 不完整，请检查原子数、注释行和坐标。');
+        warnings.push('XYZ 末帧不完整，已跳过。');
+        break;
+      }
+      frame = { n, comment:lines[i+1], start:i+2 };
+      i += n + 2;
+      frames++;
+    }
+    check(frame, '没有完整的 XYZ 帧。');
+    if (frames > 1) warnings.push('已读取最后一个完整帧（第 ' + frames + ' 帧）。');
+    const {comment, start, n} = frame;
+    const options = new Map();
+    for (const m of comment.matchAll(/(?:^|\s)(Lattice|Properties|pbc)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}|(\S+))/gi)) {
+      options.set(m[1].toLowerCase(), m[2] ?? m[3] ?? m[4] ?? m[5]);
+    }
+    let cell = null, periodic, species = 0, position = 1, byNumber = false;
+    if (options.has('lattice')) {
+      const v = fields(options.get('lattice')).map(x => num(x, 'XYZ 晶格向量'));
+      check(v.length === 9, 'extXYZ 的 Lattice 需包含 9 个数。');
+      cell = validCell([v.slice(0,3),v.slice(3,6),v.slice(6,9)]);
+    }
+    if (options.has('pbc')) {
+      const pbc = fields(options.get('pbc')).map(bool);
+      check(pbc.length === 3 || pbc.length === 1, 'extXYZ 的 pbc 格式有误。');
+      periodic = [...'XYZ'].filter((_,k) => pbc[k] ?? pbc[0]).join('') || 'NONE';
+      check(cell || periodic === 'NONE', 'extXYZ 声明了周期边界，但缺少 Lattice 晶胞。');
+    }
+    if (!cell) warnings.push('XYZ 不含晶胞，坐标按 Å 读取。若原始模型为周期结构，请补充晶胞和边界条件。');
+    if (options.has('properties')) {
+      const spec = options.get('properties').split(':');
+      let offset = 0;
+      species = position = -1;
+      for (let j = 0; j < spec.length; j += 3) {
+        const size = Number(spec[j+2]), key = spec[j].toLowerCase();
+        check(Number.isSafeInteger(size) && size > 0, 'extXYZ 的 Properties 列定义不完整。');
+        if (['species','symbol','element'].includes(key) && size === 1) { species = offset; byNumber = false; }
+        if (['z','numbers'].includes(key) && size === 1 && species < 0) { species = offset; byNumber = true; }
+        if (['pos','positions'].includes(key) && size === 3) position = offset;
+        if (key === 'move_mask') warnings.push('未导入 extXYZ 的 move_mask 约束，请重新设置固定原子。');
+        offset += size;
+      }
+      check(species >= 0 && position >= 0, 'extXYZ 需要 species 或 Z 元素列和 pos 三维坐标列。');
+    }
+    const atoms = [];
+    for (let j = 0; j < n; j++) {
+      const cols = fields(lines[start+j]), value = cols[species];
+      const el = byNumber || /^\d+$/.test(value) ? element(elements[Number(value)-1]) : element(value);
+      atoms.push(atom(el, triple(cols.slice(position, position+3), 'XYZ 第 ' + (start+j+1) + ' 行坐标')));
+    }
+    return { atoms, cell, periodic, format:options.size ? 'extXYZ' : 'XYZ' };
+  }
+
+  function parsePOSCAR(text, warnings) {
+    const rows = text.split('\n').slice(1).map(line => line.split(/[!#]/)[0].trim()).filter(Boolean);
+    check(rows.length >= 8, 'POSCAR 不完整，请检查晶格向量、元素列表和原子数。');
+    const scale = fields(rows[0]).map(v => num(v,'POSCAR 缩放系数'));
+    const raw = validCell(rows.slice(1,4).map(line => triple(fields(line),'晶格向量')));
+    if (scale.length === 1) {
+      const s = scale[0] < 0 ? Math.cbrt(-scale[0] / Math.abs(det(raw))) : scale[0];
+      scale.splice(0,1,s,s,s);
+    }
+    check(scale.length === 3 && scale.every(s => s > 0), 'POSCAR 需要一个非零缩放系数或三个正数。');
+    const rescale = p => p.map((v,k) => v*scale[k]);
+    const cell = validCell(raw.map(rescale));
+    check(!/^\d/.test(rows[4]), 'POSCAR 缺少元素行，请改用带元素列表的 VASP 5 或更新格式。');
+    const species = fields(rows[4]).map(v => element(v.split('_')[0]));
+    const sizes = fields(rows[5]).map(Number);
+    check(species.length === sizes.length && sizes.every(n => Number.isSafeInteger(n) && n >= 0),
+      'POSCAR 元素行与数量行不匹配。');
+    const n = count(sizes.reduce((a,b) => a+b, 0));
+    const selective = /^s/i.test(rows[6]);
+    let i = selective ? 7 : 6;
+    const direct = /^d/i.test(rows[i]);
+    check(direct || /^[ck]/i.test(rows[i]), 'POSCAR 需要 Direct 或 Cartesian 坐标类型。');
+    check(rows.length - ++i >= n, 'POSCAR 坐标行数少于声明的原子数。');
+    const atoms = [], fixed = [];
+    let partial = 0;
+    for (const [k,el] of species.entries()) {
+      for (let j = 0; j < sizes[k]; j++) {
+        const data = fields(rows[i++]), p = triple(data);
+        atoms.push(atom(el, direct ? cart(p,cell) : rescale(p)));
+        if (selective) {
+          check(data.length >= 6, 'POSCAR 缺少 Selective dynamics 的 T/F 标志。');
+          const movable = data.slice(3,6).map(bool);
+          if (movable.every(v => !v)) fixed.push(atoms.length);
+          else if (movable.some(v => !v)) partial++;
+        }
+      }
+    }
+    if (partial) warnings.push('有 ' + partial + ' 个原子仅部分方向固定，已忽略这些方向约束，请在导出后补充。');
+    if (i < rows.length) warnings.push('仅导入 POSCAR 结构和全固定原子，已忽略后续速度等信息。');
+    return { atoms, cell, fixed, format:'POSCAR' };
+  }
+
+  // BIOSYM CAR stores Cartesian coordinates, including in periodic files.
+  function parseCAR(text,warnings) {
+    const lines=text.trim().split('\n');
+    check(/^!BIOSYM\s+archive\s+\d+/i.test(lines[0]),'CAR 缺少 BIOSYM 文件头。');
+    const pbc=/^PBC\s*=\s*(ON|OFF)\s*$/i.exec(lines[1]?.trim());
+    check(pbc,'仅支持 PBC=ON 或 PBC=OFF 的单帧 CAR 文件。');
+    check(/^!\s*DATE/i.test(lines[3]?.trim()),'CAR 文件缺少标题行或 !DATE。');
+    const periodic=pbc[1].toUpperCase()==='ON'?'XYZ':'NONE';
+    let cell=null,i=4;
+    if(periodic==='XYZ') {
+      const p=fields(lines[i++]||'');
+      check(/^PBC$/i.test(p[0])&&p.length>=7,'CAR 缺少完整的三维晶胞。');
+      check(!p[7]||/^\(?P1\)?$/i.test(p.slice(7).join('')),'CAR 请先展开为 P1 晶胞。');
+      cell=abc(triple(p.slice(1),'晶胞长度'),triple(p.slice(4),'晶胞角度'));
+    }
+    let ends=0,partials=false;
+    const atoms=[];
+    for(;i<lines.length;i++) {
+      const line=lines[i].trim();if(!line)continue;
+      check(ends<2,'CAR 包含多帧，请导出单个结构。');
+      if(/^end$/i.test(line)){ends++;continue;}
+      ends=0;
+      const p=fields(line);
+      check(p.length===9,'CAR 第 '+(i+1)+' 行需要标准的 9 列原子记录。');
+      count(atoms.length+1);
+      atoms.push(atom(element(p[7]),triple(p.slice(1))));
+      if(num(p[8],'CAR 电荷')!==0)partials=true;
+    }
+    check(ends===2,'CAR 结束标记不完整，请检查末尾的两行 end。');
+    if(partials)warnings.push('CAR 中的原子部分电荷未用于设置体系总电荷，请确认总电荷和多重度。');
+    return {atoms,cell,periodic,format:'CAR'};
+  }
+
+  // Limit XSD to explicit identity mappings or a single molecular model.
+  function parseXSD(text,warnings) {
+    check(typeof DOMParser!=='undefined','请在 CP2K Studio 界面中打开 XSD。');
+    check(!/<!DOCTYPE|<!ENTITY/i.test(text),'不支持含 DTD 或实体定义的 XSD。');
+    const doc=new DOMParser().parseFromString(text,'application/xml');
+    const root=doc.documentElement;
+    check(root?.localName==='XSD'&&!doc.querySelector('parsererror'),'XSD XML 无法解析。请使用 Materials Studio 的结构文件。');
+    const groups=root.querySelectorAll('AtomisticTreeRoot > SymmetrySystem, AtomisticTreeRoot > Molecule');
+    check(groups.length===1,'XSD 请保留单一三维周期结构或单分子模型。');
+    const crystal=groups[0].localName==='SymmetrySystem';
+    const mappings=groups[0].querySelectorAll('MappingSet > MappingFamily > IdentityMapping');
+    const container=crystal?mappings[0]:groups[0];
+    const vector=(node,key)=>{
+      const v=(node.getAttribute(key)||'').split(',');
+      check(v.length===3,'XSD 缺少完整的 '+key+' 坐标。');
+      return triple(v,key);
+    };
+    let cell=null;
+    if(crystal) {
+      check(mappings.length===1&&!groups[0].querySelector('ImageMapping'),'XSD 存在额外映射，请先展开为 P1 或导出 CIF。');
+      const sg=container.querySelectorAll('SpaceGroup');
+      check(sg.length===1,'XSD 缺少唯一的 SpaceGroup。');
+      const group=(sg[0].getAttribute('GroupName')||'').replace(/\s+/g,'');
+      const op=(sg[0].getAttribute('Operators')||'').trim().replace(/;$/,'');
+      const identity=[1,0,0,0,0,1,0,0,0,0,1,0];
+      const pieces=op.split(',');
+      const isIdentity=pieces.length===12&&pieces.every((v,i)=>v.trim()!==''&&Number(v)===identity[i]);
+      check((/^P1$/i.test(group)||((!group||group==='GroupName')&&isIdentity))&&(!op||isIdentity),
+        'XSD 仅支持明确的 P1 晶胞，请先展开对称性或导出带对称操作的 CIF。');
+      cell=validCell(['AVector','BVector','CVector'].map(key=>vector(sg[0],key)));
+    }
+    const nodes=Array.from(container.children).filter(node=>node.localName==='Atom3d');
+    check(nodes.length===root.querySelectorAll('Atom3d').length,'XSD 包含多个原子层级，请导出普通 P1 结构。');
+    count(nodes.length);
+    const atoms=nodes.map(node=>{
+      for(const key of ['Occupancy','FractionalOccupancy'])if(node.hasAttribute(key))
+        check(num(node.getAttribute(key),key)===1,'XSD 含部分占位，请先有序化。');
+      const el=element(node.getAttribute('Components'));
+      const p=vector(node,'XYZ');
+      return atom(el,crystal?cart(p,cell):p);
+    });
+    warnings.push('XSD 仅导入结构，约束和计算参数请重新设置。');
+    return {atoms,cell,periodic:crystal?'XYZ':'NONE',format:'XSD'};
+  }
+
+  function factor(value, angle = false) {
+    const key = value.replace(/^\[|\]$/g,'').toLowerCase();
+    const f = angle ? {deg:1, rad:180/Math.PI}[key] :
+      {angstrom:1, ang:1, bohr:0.529177210903, 'a.u.':0.529177210903, nm:10, pm:0.01}[key];
+    check(Number.isFinite(f), '暂不支持 CP2K 单位「' + value + '」。');
+    return f;
+  }
+  // A plain LIST of fully fixed atoms can safely round-trip through the UI.
+  // Leave partial directions, named molecules, restraints, etc. to the user.
+  function fixedAtoms(sections, n, warnings) {
+    const fixed = new Set();
+    let omitted = false;
+    for (const section of sections) {
+      if (section.unsupported || !section.ids?.length) {
+        omitted = true;
+        continue;
+      }
+      for (const id of section.ids) {
+        const m = id.match(/^(\d+)(?:\.\.(\d+))?$/);
+        const start = Number(m?.[1]), end = Number(m?.[2] ?? m?.[1]);
+        check(start >= 1 && start <= end && end <= n, 'CP2K 固定原子编号无效或超出原子范围。');
+        for (let i = start; i <= end; i++) fixed.add(i);
+      }
+    }
+    if (omitted) warnings.push('存在未导入的约束。仅保留 FIXED_ATOMS 中按编号全固定的原子。');
+    return [...fixed].sort((a,b) => a-b);
+  }
+  function parseCP2K(text, warnings) {
+    const stack = [], kinds = new Map(), cellData = new Map(), coords = [], constraints = [];
+    let nCoord = 0, nCell = 0, nSubsystem = 0, scaled = false, unit = 1, periodic;
+    for (const raw of text.split('\n')) {
+      const line = raw.replace(/[!#].*$/, '').trim();
+      if (!line) continue;
+      const parts = fields(line.replace(/["']/g,''));
+      const key = parts[0].toUpperCase(), args = parts.slice(1);
+      if (key === '&END') {
+        const prev = stack.pop();
+        check(prev && (!args.length || prev.name === args[0].toUpperCase()), 'CP2K 的 &END 与起始段落不匹配。');
+        continue;
+      }
+      if (key.startsWith('&')) {
+        const name = key.slice(1);
+        if (name === 'SUBSYS') check(++nSubsystem === 1, '请每次仅导入一个 CP2K 子系统。');
+        const parent = stack.at(-1)?.name;
+        const structural = !parent || parent === 'SUBSYS';
+        if (structural && name === 'COORD') check(++nCoord === 1, '暂不支持多个 &COORD。');
+        if (structural && name === 'CELL') check(++nCell === 1, '暂不支持多个 &CELL。');
+        const section = { name, structural, kind:args[0]?.toLowerCase() };
+        if (parent === 'CONSTRAINT') {
+          if (name === 'FIXED_ATOMS') section.ids = [];
+          constraints.push(section);
+        }
+        if (parent === 'FIXED_ATOMS') stack.at(-1).unsupported = true;
+        stack.push(section);
+        continue;
+      }
+      check(!key.startsWith('@'), '无法直接解析 @INCLUDE 等 CP2K 预处理指令，请先展开外部文件或直接导入结构文件。');
+      const current = stack.at(-1);
+      if (current?.ids) {
+        if (key === 'LIST') current.ids.push(...args);
+        else if (key !== 'COMPONENTS_TO_FIX' || args[0]?.toUpperCase() !== 'XYZ') current.unsupported = true;
+      }
+      if (!current?.structural) continue;
+      if (current.name === 'KIND') {
+        if (key === 'ELEMENT') kinds.set(current.kind, element(args[0]));
+        if (key === 'GHOST') check(!bool(args[0] ?? 'T'), '含 GHOST 虚原子，不能作为普通结构导入。');
+      } else if (current.name === 'COORD') {
+        if (key === 'SCALED') scaled = bool(args[0] ?? 'T');
+        else if (key === 'UNIT') { check(args.length, 'CP2K 的 UNIT 缺少单位。'); unit = factor(args[0]); }
+        else {
+          count(coords.length + 1);
+          coords.push([parts[0], triple(args, 'CP2K 原子坐标')]);
+        }
+      } else if (current.name === 'CELL' || current.name === 'TOPOLOGY') {
+        check(!['CELL_FILE_NAME','COORD_FILE_NAME','COORD_FILE'].includes(key),
+          '请先把外部晶胞和坐标写入 &CELL 与 &COORD，或直接导入结构文件。');
+        if (key === 'MULTIPLE_UNIT_CELL') check(triple(args).every(v => v === 1), '请先将 CP2K 的 MULTIPLE_UNIT_CELL 展开为显式超胞。');
+        if (current.name !== 'CELL') continue;
+        if (key === 'PERIODIC') {
+          periodic = args[0]?.toUpperCase();
+          check(['XYZ','XY','XZ','YZ','X','Y','Z','NONE'].includes(periodic), 'CP2K 的 PERIODIC 设置无效。');
+        }
+        const angle = key === 'ALPHA_BETA_GAMMA' || key === 'ANGLES';
+        if (angle || ['A','B','C','ABC'].includes(key)) {
+          const f = args[0]?.startsWith('[') ? factor(args.shift(),angle) : 1;
+          check(args.length === 3, 'CP2K 的 ' + key + ' 需要三个数。');
+          cellData.set(angle ? 'ANGLES' : key, triple(args,'CP2K 晶胞').map(v => f*v));
+        }
+      }
+    }
+    check(!stack.length, 'CP2K 输入文件的段落未闭合，请检查 &END。');
+    check(coords.length, 'CP2K 输入文件中未找到内联 &COORD 原子坐标。');
+    let cell = null;
+    if (cellData.has('ABC')) cell = abc(cellData.get('ABC'),cellData.get('ANGLES'));
+    else if (nCell) {
+      const vectors = ['A','B','C'].map(s => cellData.get(s));
+      check(vectors.every(Boolean), 'CP2K 晶胞缺少 ABC 或 A、B、C 三个向量。');
+      cell = validCell(vectors);
+    }
+    check(cell || !scaled, 'CP2K 的 SCALED 分数坐标需要完整晶胞。');
+    const atoms = coords.map(([kind,p]) => atom(kinds.get(kind.toLowerCase()) ?? element(kind,true),
+      scaled ? cart(p,cell) : p.map(v => v*unit)));
+    warnings.push('仅提取 CP2K 结构，原有计算参数和 KIND 设置未保留。');
+    const fixed = fixedAtoms(constraints, atoms.length, warnings);
+    return {atoms, cell, periodic, fixed, format:'CP2K'};
+  }
+
+  function parse(text, filename = '') {
+    check(typeof text === 'string' && text.trim(), '结构文件为空。');
+    text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const file = String(filename).split(/[\\/]/).pop();
+    const name = file.replace(/\.(cif|xyz|extxyz|inp|restart|poscar|contcar|vasp|car|xsd)$/i, '') || 'structure';
+    let reader;
+    if (/\.cif$/i.test(file)) reader = parseCIF;
+    else if (/\.car$/i.test(file)||/^\s*!BIOSYM\s+archive/i.test(text)) reader=parseCAR;
+    else if (/\.xsd$/i.test(file)) reader=parseXSD;
+    else if (/\.(?:xyz|extxyz)$/i.test(file)) reader = parseXYZ;
+    else if (/\.(?:inp|restart)$/i.test(file)) reader = parseCP2K;
+    else if (/^(?:poscar|contcar)(?:$|[._-])|\.(?:vasp|poscar|contcar)$/i.test(file)) reader = parsePOSCAR;
+    else if (/^\s*(?:data_|_atom_site[_.])/im.test(text)) reader = parseCIF;
+    else if (/^\s*&(GLOBAL|FORCE_EVAL|SUBSYS|COORD|CELL)\b/im.test(text)) reader = parseCP2K;
+    else if (/^\s*\d+[ \t]*\n/.test(text)) reader = parseXYZ;
+    else if (/^\s*(?:Direct|Cartesian|Selective dynamics|[dck])\s*$/im.test(text)) reader = parsePOSCAR;
+    else throw new Error('未识别结构格式，请导入 CIF、CAR、XSD、XYZ、POSCAR 或 CP2K 输入。');
+    const warnings = [];
+    const model = reader(text,warnings);
+    count(model.atoms.length);
+    check(model.atoms.every(({x,y,z}) => [x,y,z].every(Number.isFinite)), '原子坐标数值溢出，请检查单位。');
+    if (model.cell && det(model.cell) < 0) warnings.push('晶胞为左手系，请确认晶格向量顺序。');
+    if (model.periodic && !['XYZ','NONE'].includes(model.periodic))
+      warnings.push('原文件为 ' + model.periodic + ' 周期，请确认导出文件中的边界条件。');
+    return { name, warnings, fixed:[], ...model };
+  }
+  globalThis.Structures = Object.freeze({parse});
+})();
+
+;
+/* Pure input builder for the CP2K 2023.2 Quickstep/GPW subset.
+ * Atoms and lattice vectors are Cartesian angstroms. Array positions are
+ * zero-based in JS, but fixed atom IDs are one-based throughout this API.
+ * https://manual.cp2k.org/cp2k-2023_2-branch/CP2K_INPUT.html
+ */
+(() => {
+  'use strict';
+
+  const defaults = {
+    project: 'quartz', run: 'GEO_OPT', periodic: 'XYZ',
+    charge: 0, multiplicity: 1, uks: false, d3: false,
+    cutoff: 600, relCutoff: 60, eps: 1e-6, maxScf: 80, scf: 'OT',
+    kmesh: [1, 1, 1], smear: false, optimizer: 'BFGS', maxIter: 200, pressure: 0,
+    ensemble: 'NVT', temperature: 300, steps: 1000, timestep: 0.5,
+    dataDir: '', fixed: [], kinds: {}
+  };
+
+  const integer = n => Number.isInteger(n) && Math.abs(n) <= 2147483647;
+  const positiveInt = n => integer(n) && n > 0;
+  const positive = n => Number.isFinite(n) && n > 0;
+  const number = x => typeof x === 'number' ? x :
+    typeof x === 'string' && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?$/.test(x.trim()) ? Number(x) : NaN;
+  const triple = (a, test) => Array.isArray(a) && a.length === 3 && test(a[0]) && test(a[1]) && test(a[2]);
+  const dot = (v, w) => v[0]*w[0] + v[1]*w[1] + v[2]*w[2];
+  const cross = ([x, y, z], [a, b, c]) => [y*c-z*b, z*a-x*c, x*b-y*a];
+  const opt = run => run === 'GEO_OPT' || run === 'CELL_OPT';
+  const cartesian = a => [a.x, a.y, a.z];
+
+  function checkGeometry({atoms, cell}, isolated, errors, warnings) {
+    if (!triple(cell, row => triple(row, Number.isFinite))) {
+      errors.push('请提供以 Å 为单位的三个完整晶格矢量。');
+      return;
+    }
+    const [a, b, c] = cell;
+    const reciprocal = [cross(b, c), cross(c, a), cross(a, b)];
+    const volume = dot(a, reciprocal[0]);
+    if (!Number.isFinite(volume) || volume <= 1e-9) {
+      errors.push('晶胞体积须为正，请检查晶格矢量的长度、夹角和右手顺序。');
+      return;
+    }
+    if (isolated && cell.some((v, i) => v[i] <= 0 || v.some((x, j) => j !== i && Math.abs(x) > 1e-9))) {
+      errors.push('孤立体系请使用沿坐标轴放置的正交计算盒。');
+      return;
+    }
+    let margin = Infinity;
+    const seen = new Map();
+    for (const [i, atom] of atoms.entries()) {
+      const xyz = cartesian(atom);
+      if (!xyz.every(Number.isFinite)) {
+        errors.push(`第 ${i+1} 个原子的坐标无效，请检查 x、y、z。`);
+        return;
+      }
+      // Identify coincident sites, including translations across periodic faces.
+      let key;
+      if (isolated) {
+        for (let d = 0; d < 3; d++) margin = Math.min(margin, xyz[d], cell[d][d] - xyz[d]);
+        key = xyz.map(x => Math.round(x*1e7)).join(',');
+      } else {
+        key = reciprocal.map(v => {
+          const f = dot(xyz, v) / volume;
+          return Math.round((f - Math.floor(f))*1e8) % 1e8;
+        }).join(',');
+      }
+      if (seen.has(key)) {
+        errors.push(`第 ${seen.get(key)} 和 ${i+1} 个原子的位置重合，请检查坐标和周期边界。`);
+        return;
+      }
+      seen.set(key, i+1);
+    }
+    if (margin <= 0) errors.push('存在位于计算盒边界或盒外的原子，请增大盒子并居中分子。');
+    else if (margin < 5) warnings.push('原子离盒面不足 5 Å，请检查真空层是否足以使边界电子密度趋近于零。');
+  }
+
+  function resolveKinds(atoms, s, errors) {
+    const counts = new Map();
+    for (const {el} of atoms) counts.set(el, (counts.get(el) || 0) + 1);
+    const kinds = new Map();
+    let electrons = -s.charge;
+    for (const [el, n] of counts) {
+      const choices = globalThis.CPData?.elements?.[el];
+      if (!Array.isArray(choices) || !choices.length) {
+        errors.push(`暂无 ${el} 的配套基组和 GTH-PBE 赝势，无法自动生成该元素的 KIND。`);
+        continue;
+      }
+      const selected = s.kinds?.[el] ?? choices[0];
+      // Copy values only from the bundled catalogue, never from arbitrary project text.
+      const kind = choices.find(k => k.basis === selected.basis &&
+        k.potential === selected.potential && k.file === selected.file);
+      const q = /^GTH-PBE-q(\d+)$/.exec(kind?.potential);
+      if (!kind || !q) {
+        errors.push(`请重新选择 ${el} 的基组和配套赝势。`);
+        continue;
+      }
+      electrons += Number(q[1]) * n;
+      kinds.set(el, kind);
+    }
+    if (kinds.size === counts.size && integer(s.charge) && positiveInt(s.multiplicity)) {
+      if (electrons < 1) errors.push('扣除总电荷后没有可用的价电子，请检查电荷。');
+      else if (s.multiplicity > electrons + 1) errors.push(`体系有 ${electrons} 个价电子，自旋多重度不能超过 ${electrons + 1}。`);
+      else if ((electrons - s.multiplicity + 1) % 2 !== 0) {
+        errors.push(`体系有 ${electrons} 个价电子，请核对总电荷或选用${electrons % 2 ? '偶' : '奇'}数多重度。`);
+      }
+    }
+    return kinds;
+  }
+
+  function generate(model, settings) {
+    const errors = [], warnings = [];
+    const result = {text: '', errors, warnings, files: []};
+    const s = {...defaults, ...settings};
+    const atoms = model?.atoms;
+    if (!Array.isArray(atoms) || !atoms.length) {
+      errors.push('请先导入至少含一个原子的结构。');
+      return result;
+    }
+    if (Array.from(atoms).some(a => typeof a?.el !== 'string' || !/^[A-Z][a-z]?$/.test(a.el))) {
+      errors.push('存在无效元素符号，请检查结构中的原子标签。');
+      return result;
+    }
+
+    const isolated = s.periodic === 'NONE';
+    const optimization = opt(s.run);
+    const motion = optimization || s.run === 'MD';
+    const numeric = (k, test, msg) => {
+      s[k] = number(s[k]);
+      if (!test(s[k])) errors.push(msg);
+    };
+    if (typeof s.project !== 'string' || !/^[a-zA-Z0-9_][a-zA-Z0-9_.+-]{0,119}$/.test(s.project)) {
+      errors.push('项目名须以英文字母、数字或下划线开头，可含 . + -，最长 120 个字符。');
+    }
+    if (typeof s.dataDir !== 'string' || !/^(?:[A-Za-z]:\/)?[A-Za-z0-9_+.\/-]*$/.test(s.dataDir)) {
+      errors.push('数据目录请用英文路径和正斜杠 /，避免空格、变量或特殊字符。');
+    }
+    if (!['XYZ','NONE'].includes(s.periodic)) errors.push('周期边界请选择 XYZ 或 NONE。');
+    if (!motion && !['ENERGY','ENERGY_FORCE'].includes(s.run)) errors.push('请选择支持的计算任务。');
+    if (!['OT','DIAGONALIZATION'].includes(s.scf)) errors.push('SCF 算法请选择 OT 或对角化。');
+    if (['smear','d3','uks'].some(k => typeof s[k] !== 'boolean')) errors.push('请检查电子展宽、色散校正和自旋极化的开关。');
+    if (s.smear && s.scf === 'OT') errors.push('开启电子展宽时请切换到对角化算法。');
+    if (isolated && s.run === 'CELL_OPT') errors.push('晶胞优化需要 XYZ 周期边界。孤立分子请使用几何优化。');
+    numeric('charge', integer, '总电荷必须是整数。');
+    numeric('multiplicity', positiveInt, '自旋多重度必须是正整数。');
+    numeric('cutoff', positive, 'CUTOFF 必须大于零。');
+    numeric('relCutoff', positive, 'REL_CUTOFF 必须大于零。');
+    numeric('eps', n => positive(n) && n < 1, 'EPS_SCF 必须大于 0 且小于 1。');
+    numeric('maxScf', positiveInt, 'SCF 最大迭代次数必须是正整数。');
+    if (s.relCutoff > s.cutoff) warnings.push('REL_CUTOFF 大于 CUTOFF，请核对两者的值。');
+    if (s.charge && !isolated) warnings.push('周期体系带电，请评估周期镜像及电荷补偿对结果的影响。');
+    if (s.smear) warnings.push('展宽采用 300 K 电子温度和全部可用轨道，大体系请留意内存占用。');
+
+    if (Array.isArray(s.kmesh)) s.kmesh = s.kmesh.map(number);
+    if (!triple(s.kmesh, positiveInt) || !positiveInt(s.kmesh[0]*s.kmesh[1]*s.kmesh[2])) {
+      errors.push('k 点网格需填写三个正整数，网格总数不得超出整数范围。');
+    } else if (s.kmesh.some(n => n > 1)) {
+      if (isolated) errors.push('孤立体系请使用 Γ 点，即 1 × 1 × 1 网格。');
+      else if (s.scf === 'OT') errors.push('此版本的 OT 模板仅用于 Γ 点，多 k 点请切换到对角化算法。');
+    }
+    if (optimization) {
+      if (!['BFGS','LBFGS','CG'].includes(s.optimizer)) errors.push('请选择 BFGS、LBFGS 或 CG 优化器。');
+      numeric('maxIter', positiveInt, '最大优化步数必须是正整数。');
+      if (s.run === 'CELL_OPT') numeric('pressure', Number.isFinite, '外压必须是有限数值，单位为 bar。');
+    }
+    if (s.run === 'MD') {
+      if (!['NVE','NVT'].includes(s.ensemble)) errors.push('分子动力学系综请选择 NVE 或 NVT。');
+      numeric('temperature', positive, '温度须大于 0 K。');
+      numeric('steps', positiveInt, '分子动力学步数必须是正整数。');
+      numeric('timestep', positive, '分子动力学时间步长须大于零。');
+    }
+    if (!Array.isArray(s.fixed) || Array.from(s.fixed).some(i => !positiveInt(i) || i > atoms.length)) {
+      errors.push(`固定原子编号须为 1 至 ${atoms.length} 的整数。`);
+    } else {
+      s.fixed = [...new Set(s.fixed)].sort((a,b) => a-b);
+      if (s.fixed.length) {
+        if (!motion) warnings.push('单点计算不进行结构更新，已略过固定原子约束。');
+        else if (s.run === 'CELL_OPT') warnings.push('晶胞优化固定的是分数坐标，原子会随晶格形变移动。');
+        else if (s.fixed.length === atoms.length) errors.push('全部原子都已固定，请至少释放一个原子。');
+      }
+    }
+    checkGeometry(model, isolated, errors, warnings);
+    const kinds = resolveKinds(atoms, s, errors);
+    if (errors.length) return result;
+
+    const basisFiles = [...new Set([...kinds.values()].map(k => k.file))].sort();
+    result.files = [...basisFiles, 'GTH_POTENTIALS'];
+    if (s.d3) result.files.push('dftd3.dat');
+    result.text = render(model, s, kinds, basisFiles);
+    return result;
+  }
+
+  function render(model, s, kinds, basisFiles) {
+    const lines = [];
+    let depth = 0;
+    const write = line => lines.push('  '.repeat(depth) + line);
+    const section = (name, content) => {
+      write('&' + name);
+      depth++;
+      content?.();
+      depth--;
+      write('&END ' + name.split(' ')[0]);
+    };
+    const prefix = s.dataDir ? s.dataDir.replace(/\/+$/, '') + '/' : '';
+    const coords = v => v.map(n => (Math.abs(n) < 5e-11 ? 0 : n).toFixed(10)).join('  ');
+    const isolated = s.periodic === 'NONE';
+    const mesh = s.kmesh.some(x => x !== 1);
+    const spin = s.uks || s.multiplicity > 1;
+
+    section('GLOBAL', () => {
+      write('PROJECT ' + s.project);
+      write('RUN_TYPE ' + s.run);
+      write('PRINT_LEVEL MEDIUM');
+      if (isolated) write('PREFERRED_FFT_LIBRARY FFTSG');
+    });
+    lines.push('');
+    section('FORCE_EVAL', () => {
+      write('METHOD QUICKSTEP');
+      if (s.run === 'CELL_OPT') write('STRESS_TENSOR ANALYTICAL');
+      section('DFT', () => {
+        for (const file of basisFiles) write('BASIS_SET_FILE_NAME ' + prefix + file);
+        write('POTENTIAL_FILE_NAME ' + prefix + 'GTH_POTENTIALS');
+        write('CHARGE ' + s.charge);
+        write('MULTIPLICITY ' + s.multiplicity);
+        write('UKS ' + (spin ? 'TRUE' : 'FALSE'));
+        section('QS', () => {
+          write('METHOD GPW');
+          if (mesh) write('EXTRAPOLATION USE_PREV_P');
+        });
+        section('MGRID', () => {
+          write('CUTOFF ' + s.cutoff);
+          write('REL_CUTOFF ' + s.relCutoff);
+        });
+        section('POISSON', () => {
+          write('PERIODIC ' + s.periodic);
+          write('POISSON_SOLVER ' + (isolated ? 'WAVELET' : 'PERIODIC'));
+        });
+        if (mesh) section('KPOINTS', () => write('SCHEME MONKHORST-PACK ' + s.kmesh.join(' ')));
+        section('SCF', () => {
+          write('SCF_GUESS ATOMIC');
+          write('EPS_SCF ' + s.eps.toExponential().toUpperCase());
+          write('MAX_SCF ' + s.maxScf);
+          if (s.scf === 'OT') {
+            section('OT', () => {
+              write('MINIMIZER CG');
+              write('PRECONDITIONER FULL_ALL');
+              write('ENERGY_GAP 0.001');
+            });
+          } else {
+            section('DIAGONALIZATION ON', () => write('ALGORITHM STANDARD'));
+            section('MIXING', () => {
+              write('METHOD BROYDEN_MIXING');
+              write('ALPHA 0.2');
+            });
+            if (s.smear) {
+              write('ADDED_MOS -1');
+              section('SMEAR ON', () => {
+                write('METHOD FERMI_DIRAC');
+                write('ELECTRONIC_TEMPERATURE 300');
+                if (spin) write('FIXED_MAGNETIC_MOMENT ' + (s.multiplicity-1));
+              });
+            }
+          }
+        });
+        section('XC', () => {
+          section('XC_FUNCTIONAL PBE');
+          if (s.d3) section('VDW_POTENTIAL', () => {
+            write('POTENTIAL_TYPE PAIR_POTENTIAL');
+            section('PAIR_POTENTIAL', () => {
+              write('TYPE DFTD3(BJ)');
+              write('PARAMETER_FILE_NAME ' + prefix + 'dftd3.dat');
+              write('REFERENCE_FUNCTIONAL PBE');
+            });
+          });
+        });
+      });
+      section('SUBSYS', () => {
+        section('CELL', () => {
+          model.cell.forEach((v, i) => write('ABC'[i] + '  ' + coords(v)));
+          write('PERIODIC ' + s.periodic);
+        });
+        section('COORD', () => {
+          write('UNIT ANGSTROM');
+          for (const a of model.atoms) write(a.el.padEnd(2) + '  ' + coords(cartesian(a)));
+        });
+        for (const [el, k] of kinds) section('KIND ' + el, () => {
+          write('ELEMENT ' + el);
+          write('BASIS_SET ' + k.basis);
+          write('POTENTIAL ' + k.potential);
+        });
+      });
+      if (s.run === 'ENERGY_FORCE') section('PRINT', () => section('FORCES ON'));
+    });
+
+    if (opt(s.run) || s.run === 'MD') {
+      lines.push('');
+      section('MOTION', () => {
+        if (opt(s.run)) section(s.run, () => {
+          write('OPTIMIZER ' + s.optimizer);
+          write('MAX_ITER ' + s.maxIter);
+          if (s.run === 'CELL_OPT') write('EXTERNAL_PRESSURE ' + s.pressure);
+        });
+        if (s.run === 'MD') section('MD', () => {
+          write('ENSEMBLE ' + s.ensemble);
+          write('STEPS ' + s.steps);
+          write('TIMESTEP ' + s.timestep);
+          write('TEMPERATURE ' + s.temperature);
+          if (s.ensemble === 'NVT') section('THERMOSTAT', () => {
+            write('TYPE CSVR');
+            section('CSVR', () => write('TIMECON 100'));
+          });
+        });
+        if (s.fixed.length) section('CONSTRAINT', () => section('FIXED_ATOMS', () => {
+          write('COMPONENTS_TO_FIX XYZ');
+          for (let i = 0; i < s.fixed.length; i += 12) write('LIST ' + s.fixed.slice(i, i+12).join(' '));
+        }));
+      });
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  globalThis.CPInput = {defaults, generate};
+})();
+
+;
+(() => {
+  'use strict';
+  const vec = a => [a.x,a.y,a.z];
+  const point = (el,[x,y,z]) => ({el,x,y,z});
+  const add = (a,b) => a.map((v,i)=>v+b[i]);
+  const sub = (a,b) => a.map((v,i)=>v-b[i]);
+  const mul = (a,s) => a.map(v=>v*s);
+  const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross = ([x,y,z],[a,b,c]) => [y*c-z*b,z*a-x*c,x*b-y*a];
+  const len = a => Math.hypot(...a);
+  const volume = ([a,b,c]) => dot(a,cross(b,c));
+  const cart = ([u,v,w],[a,b,c]) => add(add(mul(a,u),mul(b,v)),mul(c,w));
+  const frac = (p,[a,b,c]) => mul([dot(p,cross(b,c)),dot(p,cross(c,a)),dot(p,cross(a,b))],1/dot(a,cross(b,c)));
+  const diag = (x,y=x,z=x)=>[[x,0,0],[0,y,0],[0,0,z]];
+  // For a skew lattice, rounding fractional components is only an upper bound.
+  // Project that radius onto the dual basis to bound the exact image search.
+  function nearestImage(delta,cell) {
+    const [a,b,c]=cell,vol=volume(cell);
+    if(!(Math.abs(vol)>1e-9))return null;
+    const dual=[cross(b,c),cross(c,a),cross(a,b)].map(v=>mul(v,1/vol));
+    const f=dual.map(v=>dot(v,delta)),base=f.map(Math.round);
+    let shift=base,distance=len(sub(delta,cart(base,cell)));
+    const ranges=dual.map((v,i)=>{
+      const reach=distance*len(v)+1e-10;
+      return [Math.ceil(f[i]-reach),Math.floor(f[i]+reach)];
+    });
+    if(!ranges.flat().every(Number.isSafeInteger)||ranges.reduce((n,[l,r])=>n*(r-l+1),1)>100000)return null;
+    const [[i0,i1],[j0,j1],[k0,k1]]=ranges;
+    for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++)for(let k=k0;k<=k1;k++){
+      const candidate=[i,j,k],d=len(sub(delta,cart(candidate,cell)));
+      if(d<distance){distance=d;shift=candidate;}
+    }
+    return {distance,shift};
+  }
+  function bounds(points) {
+    const min=[Infinity,Infinity,Infinity],max=mul(min,-1);
+    for (const p of points) for(let k=0;k<3;k++) {
+      if(p[k]<min[k]) min[k]=p[k];
+      if(p[k]>max[k]) max[k]=p[k];
+    }
+    return {size:sub(max,min),center:mul(add(max,min),0.5)};
+  }
+  function box(model,margin=7) {
+    const {size,center}=bounds(model.atoms.map(vec));
+    const side=Math.ceil(Math.max(...size)+2*margin);
+    const shift=sub([side/2,side/2,side/2],center);
+    return {...model, atoms:model.atoms.map(a=>point(a.el,add(vec(a),shift))),cell:diag(side)};
+  }
+  function expand(model, n, fixed=[]) {
+    if(!n.every(i=>Number.isInteger(i)&&i>=1&&i<=20)) throw Error('每个方向的重复次数应为 1 至 20 的整数。');
+    if(n[0]*n[1]*n[2]*model.atoms.length>10000) throw Error('扩胞后超过 10,000 个原子，请降低重复次数。');
+    const atoms=[],locks=[];
+    for(let i=0;i<n[0];i++) for(let j=0;j<n[1];j++) for(let k=0;k<n[2];k++) {
+      const shift=cart([i,j,k],model.cell);
+      for(const id of fixed) locks.push(atoms.length+id);
+      for(const a of model.atoms) atoms.push(point(a.el,add(vec(a),shift)));
+    }
+    return {...model,cell:model.cell.map((v,k)=>mul(v,n[k])),atoms,fixed:locks};
+  }
+
+  // Idealized examples use explicit coordinates, with no implicit symmetry.
+  function sample(which) {
+    const basic={fixed:[],warnings:[],format:'示例'};
+    if(which==='water') return {...basic,name:'H2O',atoms:[
+      point('O',[0,0,0]),point('H',[0.7572,0.586,0]),point('H',[-0.7572,0.586,0])
+    ],cell:null};
+    if(which==='benzene'){
+      const atoms=[];
+      for(const [el,r] of [['C',1.397],['H',2.487]]) for(let k=0;k<6;k++){
+        const a=k*Math.PI/3;
+        atoms.push(point(el,[r*Math.cos(a),r*Math.sin(a),0]));
+      }
+      return {...basic,name:'C6H6',atoms,cell:null};
+    }
+    if(which==='silicon') {
+      const cell=diag(5.43), atoms=[];
+      for(const p of [[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]]) for(const d of [.125,.375])
+        atoms.push(point('Si',cart(add(p,[d,d,d]),cell)));
+      return expand({...basic,name:'Si_diamond',atoms,cell},[2,2,2]);
+    }
+    // Rutile, P42/mnm. Origin translated by 1/4 along each vector.
+    const u=.305, cell=diag(4.59,4.59,2.96);
+    const atoms=[[0,0,0],[.5,.5,.5],[u,u,0],[-u,-u,0],[.5+u,.5-u,.5],[.5-u,.5+u,.5]]
+      .map((p,i)=>point(i<2?'Ti':'O',cart(p.map(v=>(v+1.25)%1),cell)));
+    return expand({...basic,name:'TiO2_rutile',atoms,cell},[2,2,2]);
+  }
+
+  // Approximate visual radii in angstroms; never used to build CP2K topology.
+  const radii={H:.31,He:.28,Li:1.28,Be:.96,B:.84,C:.76,N:.71,O:.66,F:.57,Ne:.58,Na:1.66,
+    Mg:1.41,Al:1.21,Si:1.11,P:1.07,S:1.05,Cl:1.02,Ar:1.06,K:2.03,Ca:1.76,Sc:1.7,Ti:1.58,
+    V:1.53,Cr:1.39,Mn:1.39,Fe:1.32,Co:1.26,Ni:1.24,Cu:1.32,Zn:1.22,Ga:1.22,Ge:1.2,As:1.19,
+    Se:1.2,Br:1.2,Rb:2.2,Sr:1.95,Y:1.9,Zr:1.75,Nb:1.64,Mo:1.54,Ru:1.46,Rh:1.42,Pd:1.39,
+    Ag:1.45,Cd:1.44,In:1.42,Sn:1.39,Sb:1.39,Te:1.38,I:1.39,Cs:2.44,Ba:2.15,La:2.07,
+    Ce:2.04,Hf:1.75,Ta:1.7,W:1.62,Pt:1.36,Au:1.36,Hg:1.32,Pb:1.46,U:1.96};
+  const radius = el => radii[el] || 1.5;
+  const colors={H:'#e9effb',C:'#485771',N:'#3e69ec',O:'#f04b43',B:'#ff977e',F:'#3ec982',Al:'#9385d8',
+    Si:'#cf9b62',S:'#f1c133',P:'#fd883d',Cl:'#5cca50',Na:'#9673ee',K:'#a263cb',Li:'#c282de',Mg:'#78c870',
+    Ca:'#89c778',Ti:'#4979df',Zr:'#398bd1',Fe:'#c97143',Zn:'#7492a5',Br:'#ad4933',I:'#9452bc',
+    Cu:'#d77943',Au:'#e3b333',Ag:'#bdc6d5',Pt:'#93a6b8',Co:'#4a8fc8',Ni:'#52b18b',Mn:'#cc73a4'};
+  const color = el=>colors[el]||['#67acc3','#7c69bd','#e49042','#198e97','#c7599a','#647fa1'][
+    (el.charCodeAt(0)+(el.charCodeAt(1)||0))%6];
+
+  // Spatial hash over the displayed atoms. No invisible periodic replicas.
+  function bonds(atoms) {
+    const pairs=[], bins=new Map(), step=5.4;
+    const oxide = atoms.some(a=>a.el==='O');
+    const cations = new Set(['Al','Ti','Zr','Hf','Mg','Ca','Sr','Ba','Na','K','Li']);
+    let visits=0;
+    for(const [i,a] of atoms.entries()) {
+      const [x,y,z]=vec(a).map(v=>Math.floor(v/step));
+      for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++) for(let dz=-1;dz<=1;dz++){
+        const bucket=bins.get([x+dx,y+dy,z+dz].join());
+        if(!bucket) continue;
+        for(const j of bucket){
+          if(++visits>2500000 || pairs.length>60000) return [];
+          const b=atoms[j], d2=(a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2;
+          if(oxide && cations.has(a.el) && cations.has(b.el)) continue;
+          if(d2>.04 && d2<((radius(a.el)+radius(b.el))*1.10)**2) pairs.push([j,i]);
+        }
+      }
+      const k=[x,y,z].join();
+      if(!bins.has(k)) bins.set(k,[]);
+      bins.get(k).push(i);
+    }
+    return pairs;
+  }
+  globalThis.Geo={vec,point,add,sub,mul,dot,cross,len,volume,cart,frac,diag,bounds,box,expand,sample,radius,color,bonds,nearestImage};
+})();
+
+;
+// File objects are the only input source. No filesystem, network or CP2K
+// preprocessor execution is needed to read an accompanying coordinate file.
+(() => {
+  'use strict';
+  const LIMIT = 32 * 1024 * 1024;
+  const check = (ok, message) => { if (!ok) throw new Error(message); };
+  const record = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+  const triple = (x, valid) => Array.isArray(x) && x.length === 3 && x.every(valid);
+  const coordinate = x => Number.isFinite(x) && Math.abs(x) <= 1e6;
+  const boundaries = ['NONE','X','Y','Z','XY','XZ','YZ','XYZ'];
+  const safe = (s, length=512) => typeof s === 'string' && s.length <= length && !/[\x00-\x1F<>"]/.test(s);
+  const label = s => String(s).replace(/[\x00-\x1F<>"]/g, '_').slice(0,512);
+  function validateGeometry(m) {
+    check(record(m) && Array.isArray(m.atoms) && m.atoms.length >= 1 && m.atoms.length <= 10000,
+      '结构必须包含 1 至 10,000 个原子。');
+    check(m.atoms.every(a => record(a) && typeof a.el === 'string' && /^[A-Z][a-z]?$/.test(a.el)
+      && [a.x,a.y,a.z].every(coordinate)), '原子元素、坐标或单位异常。坐标绝对值须在 10⁶ Å 以内。');
+    check(m.cell === null || triple(m.cell, row => triple(row, coordinate)),
+      '晶胞应有三个三维向量，分量绝对值须在 10⁶ Å 以内。');
+  }
+
+  function xyz(model, periodic = model.periodic ?? (model.cell ? 'XYZ' : 'NONE')) {
+    validateGeometry(model);
+    check(boundaries.includes(periodic) && (model.cell || periodic === 'NONE'), '请为周期结构提供完整晶胞。');
+    const pbc = [...'XYZ'].map(k => periodic.includes(k) ? 'T' : 'F').join(' ');
+    const lattice = model.cell ? 'Lattice="' + model.cell.flat().join(' ') + '" ' : '';
+    const lines = [model.atoms.length, lattice + 'Properties=species:S:1:pos:R:3 pbc="' + pbc + '"'];
+    for (const {el,x,y,z} of model.atoms) lines.push([el,x,y,z].join(' '));
+    return lines.join('\n') + '\n';
+  }
+
+  const choices = {
+    run:['ENERGY','ENERGY_FORCE','GEO_OPT','CELL_OPT','MD'], periodic:boundaries,
+    scf:['OT','DIAGONALIZATION'], optimizer:['BFGS','CG','LBFGS'], ensemble:['NVE','NVT']
+  };
+  // Copy only the schema's known fields. Incomplete numeric form input can
+  // round-trip as a string and will be checked by CPInput before INP export.
+  function projectSettings(raw, n) {
+    check(record(raw), '项目缺少计算设置。');
+    const defaults = CPInput.defaults, settings = {};
+    const numeric = v => Number.isFinite(v) || safe(v,64);
+    for (const [key, def] of Object.entries(defaults)) {
+      const value = Object.hasOwn(raw,key) ? raw[key] : def;
+      const error = '项目中的 ' + key + ' 设置无效。';
+      if (key === 'kinds') {
+        check(record(value) && Object.keys(value).length <= 118, error);
+        settings.kinds = {};
+        for (const [el, entry] of Object.entries(value)) {
+          check(/^[A-Z][a-z]?$/.test(el) && record(entry), error);
+          const found = CPData.elements[el]?.find(k => k.basis === entry.basis &&
+            k.potential === entry.potential && k.file === entry.file);
+          check(found, '项目中的 ' + el + ' 基组或赝势与内置目录不符。');
+          settings.kinds[el] = {...found};
+        }
+      } else if (key === 'fixed') {
+        check(Array.isArray(value) && value.length <= n && value.every(i => Number.isInteger(i) && i >= 1 && i <= n),
+          '项目中的固定原子编号无效。');
+        settings.fixed = [...new Set(value)].sort((a,b) => a-b);
+      } else if (key === 'kmesh') {
+        check(triple(value, numeric), error);
+        settings.kmesh = value.slice();
+      } else {
+        const ok = Object.hasOwn(choices,key) ? choices[key].includes(value) :
+          typeof def === 'number' ? numeric(value) :
+          typeof def === 'boolean' ? typeof value === 'boolean' : safe(value,1024);
+        check(ok, error);
+        settings[key] = value;
+      }
+    }
+    return settings;
+  }
+
+  function project(model, raw, filename) {
+    validateGeometry(model);
+    const settings = projectSettings(raw, model.atoms.length);
+    // Reuse the structure reader for the element list and cell determinant.
+    const restored = Structures.parse(xyz(model,settings.periodic), 'project.extxyz');
+    check(safe(filename) && safe(model.name) && safe(model.format,64), '项目名称或来源文件名无效。');
+    const notes = model.warnings ?? [];
+    check(Array.isArray(notes) && notes.length <= 100 && notes.every(s => safe(s,1024)), '项目中的结构提示无效。');
+    restored.name = model.name;
+    restored.format = model.format;
+    restored.fixed = [...settings.fixed];
+    restored.warnings = [...notes];
+    return {filename, model:restored, settings};
+  }
+
+  function save(model, settings, filename = model.name) {
+    return JSON.stringify({format:'cp2k-studio', version:1, ...project(model,settings,filename)}, null, 2) + '\n';
+  }
+  function restore(text) {
+    let data;
+    try { data = JSON.parse(text); }
+    catch { throw new Error('项目 JSON 无法解析，请检查文件是否完整。'); }
+    check(record(data) && data.format === 'cp2k-studio' && data.version === 1,
+      '请使用 CP2K Studio 保存的第 1 版项目 JSON 文件。');
+    return project(data.model, data.settings, data.filename);
+  }
+
+  async function contents(file) {
+    const text = (await file.text()).replace(/^\uFEFF/, '').replace(/\r\n?/g,'\n');
+    check(text.length <= LIMIT && !text.includes('\0'), '请导入不超过 32 MiB 的 UTF-8 文本文件。');
+    return text;
+  }
+  async function expandIncludes(text, companions) {
+    const files = new Map();
+    for (const file of companions) {
+      check(/\.inc$/i.test(file.name) && !files.has(file.name), '请仅选择一个 CP2K 输入和名称不重复的 .inc 文件。');
+      files.set(file.name, file);
+    }
+    const loaded = new Map();
+    const lines = text.split('\n');
+    let size = text.length;
+    for (const [i,line] of lines.entries()) {
+      if (!/^\s*@INCLUDE\b/i.test(line)) continue;
+      const match = line.match(/^\s*@INCLUDE\s+(?:"([^"]+)"|'([^']+)'|([^\s"'!#]+))\s*(?:[!#].*)?$/i);
+      const key = (match?.[1] || match?.[2] || match?.[3] || '').replace(/^\.([\\/])/,'');
+      check(safe(key) && /^[^\\/:\x00$]+\.inc$/i.test(key),
+        '第 ' + (i+1) + ' 行的 @INCLUDE 仅支持同目录 .inc 文件名，请改用文件名并与主文件一起导入。');
+      check(files.has(key), '缺少「' + key + '」。请将 CP2K 主文件与对应的 .inc 文件一起选中或拖入。');
+      if (!loaded.has(key)) {
+        const data = await contents(files.get(key));
+        check(!/^\s*@/m.test(data), '请先展开 .inc 文件中的嵌套预处理指令。');
+        loaded.set(key, data);
+      }
+      const data = loaded.get(key);
+      size += data.length;
+      check(size <= LIMIT, '展开 @INCLUDE 后的输入超过 32 MiB。');
+      lines[i] = data;
+    }
+    check(loaded.size === files.size, '所选 .inc 文件中有主文件未引用的文件，请仅选择相应的附件。');
+    return lines.join('\n');
+  }
+  async function read(files) {
+    const selected = Array.from(files);
+    check(selected.length > 0, '请先选择结构文件或项目。');
+    check(selected.reduce((sum,f) => sum+f.size,0) <= LIMIT, '一次导入总大小不能超过 32 MiB。');
+    const mains = selected.filter(f => !/\.(?:inc|input)$/i.test(f.name));
+    check(mains.length === 1, '每次请导入一个结构或项目。若使用 .inc，请同时选中一个 .inp 主文件。DMol³ 的 .input 需要与同名 .car 一起导入。');
+    const main = mains[0], filename = label(main.name);
+    const cp2k = /\.(?:inp|restart)$/i.test(filename);
+    const car = /\.car$/i.test(filename);
+    const companion=car&&selected.find(f=>f!==main);
+    if(companion)check(selected.length===2&&companion.name.toLowerCase()===filename.toLowerCase().replace(/\.car$/,'.input'),
+      'CAR 只可配合同名的 DMol³ .input 文件。请确认二者原子顺序一致。');
+    check(selected.length === 1 || cp2k || car, '可同时选中 .inp 和配套 .inc，或 .car 和同名 .input。');
+    let text = await contents(main);
+    if (/\.json$/i.test(filename)) return restore(text);
+    if (cp2k) text = await expandIncludes(text, selected.filter(f => f !== main));
+    const model = Structures.parse(text,filename);
+    validateGeometry(model);
+    if(companion) {
+      const rows=(await contents(companion)).split('\n').map(x=>x.replace(/[#!].*$/,'').trim()).filter(Boolean);
+      const starts=rows.map((row,i)=>/^opt_fixed\b/i.test(row)?i:-1).filter(i=>i>=0);
+      check(starts.length===1&&/^opt_fixed$/i.test(rows[starts[0]]),'仅支持一个 Opt_fixed 区段，请检查 .input 或单独导入 CAR。');
+      const ids=new Set();
+      for(const row of rows.slice(starts[0]+1)){
+        if(/^[a-z]/i.test(row))break;
+        const m=/^(\d+)\s+XYZ$/i.exec(row);
+        check(m&&+m[1]>=1&&+m[1]<=model.atoms.length,'Opt_fixed 仅支持逐行的有效原子编号和 XYZ 全固定标记。');
+        ids.add(+m[1]);
+      }
+      check(ids.size,'没有找到 Opt_fixed 编号，请检查 .input 或单独导入 CAR。');
+      model.fixed=Array.from(ids).sort((a,b)=>a-b);
+      model.warnings.push('已从 DMol³ 的 Opt_fixed 读取 '+ids.size+' 个全固定原子，请确认原子顺序。未继承其他计算参数。');
+    }else if(car)model.warnings.push('CAR 不含固定原子设置。如需继承 DMol³ 的 Opt_fixed，可另选同名 .input 与 CAR 一起导入。');
+    return {model,settings:null,filename};
+  }
+  globalThis.StudioIO = Object.freeze({read,save,xyz});
+})();
+
+;
+/* Orthographic 3D ball/cylinder rasterizer with a per-pixel depth buffer.
+   Works locally, including machines without hardware WebGL. */
+(() => {
+  'use strict';
+  const {vec,add,sub,mul,dot,len,cart,color,radius,bounds}=Geo;
+  const rotx=([x,y,z],a)=>[x,y*Math.cos(a)-z*Math.sin(a),z*Math.cos(a)+y*Math.sin(a)];
+  const roty=([x,y,z],a)=>[x*Math.cos(a)+z*Math.sin(a),y,z*Math.cos(a)-x*Math.sin(a)];
+  const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  const metal=[180,189,209];
+
+  class Viewer {
+    constructor(canvas,callbacks){
+      this.canvas=canvas;
+      this.ctx=canvas.getContext('2d');
+      this.callbacks=callbacks;
+      this.selection=new Set();
+      this.locks=new Set();
+      this.mode='rotate';
+      this.style='ball';
+      this.showCell=true;
+      this.labels=false;
+      this.axes=true;
+      this.origin=[0,0,0];
+      this.frame=0;
+      this.sizeObserver=new ResizeObserver(()=>this.draw());
+      this.sizeObserver.observe(canvas);
+      this.bind();
+    }
+    setModel(m,reset=true){
+      this.m=m;
+      this.coords=m.atoms.map(vec);
+      this.edges=Geo.bonds(m.atoms);
+      this.corners=Array.from({length:8},(_,i)=>cart([i&1,(i>>1)&1,(i>>2)&1],m.cell));
+      this.pigments=m.atoms.map(a=>rgb(color(a.el)));
+      if(reset) this.home();
+      else this.draw();
+    }
+    home(view='iso'){
+      const angle=.45, tilt=.48, s=Math.sin(angle),c=Math.cos(angle);
+      this.basis={
+        iso:[[c,-s*Math.sin(tilt),s*Math.cos(tilt)],[s,c*Math.sin(tilt),-c*Math.cos(tilt)],[0,-Math.cos(tilt),-Math.sin(tilt)]],
+        x:[[0,0,1],[1,0,0],[0,-1,0]],
+        y:[[1,0,0],[0,0,-1],[0,-1,0]],
+        z:[[1,0,0],[0,-1,0],[0,0,1]]
+      }[view];
+      this.fit();
+    }
+    fit(){
+      this.pan=[0,0];
+      this.zoom=1;
+      this.frameFactor=0;
+      this.draw();
+    }
+    zoomBy(k){
+      this.zoom=Math.max(.12,Math.min(9,this.zoom*k));
+      this.draw();
+    }
+    setMode(mode) {
+      this.mode=mode;
+      this.canvas.dataset.mode=mode;
+    }
+    nearest(x,y) {
+      let found=-1, depth=-Infinity;
+      for(const [i,p] of (this.projected||[]).entries()){
+        const d2=(p.x-x)**2+(p.y-y)**2, r=Math.max(p.r,4);
+        if(d2<=r*r){
+          const z=p.z+Math.sqrt(r*r-d2);
+          if(z>depth){found=i;depth=z;}
+        }
+      }
+      return found;
+    }
+    bind(){
+      const c=this.canvas;
+      let drag=null;
+      c.addEventListener('contextmenu',e=>e.preventDefault());
+      c.addEventListener('wheel',e=>{
+        e.preventDefault();
+        this.zoomBy(Math.exp(-Math.max(-300,Math.min(300,e.deltaY))*.00135));
+      },{passive:false});
+      c.addEventListener('pointerdown',e=>{
+        if(drag)return;
+        c.setPointerCapture(e.pointerId);
+        drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,pan:e.button!==0||this.mode==='pan'||e.altKey};
+        this.callbacks.hover(-1);
+      });
+      c.addEventListener('pointermove',e=>{
+        if(!drag) {
+          const idx=this.nearest(e.offsetX,e.offsetY);
+          c.classList.toggle('hit',idx>=0);
+          this.callbacks.hover(idx,e.offsetX,e.offsetY);
+          return;
+        }
+        if(drag.id!==e.pointerId)return;
+        const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+        if(!drag.moved&&dx*dx+dy*dy<9)return;
+        drag.x=e.clientX;drag.y=e.clientY;drag.moved=true;
+        if(drag.pan) this.pan=[this.pan[0]+dx,this.pan[1]+dy];
+        else this.basis=this.basis.map(v=>rotx(roty(v,dx*.009),-dy*.009));
+        this.draw(true);
+      });
+      c.addEventListener('pointerleave',()=>this.callbacks.hover(-1));
+      c.addEventListener('lostpointercapture',()=>{drag=null;this.draw()});
+      c.addEventListener('pointerup',e=>{
+        if(!drag||drag.id!==e.pointerId)return;
+        if(!drag.moved&&!drag.pan) this.callbacks.pick(this.nearest(e.offsetX,e.offsetY),e.shiftKey||e.ctrlKey||e.metaKey);
+        drag=null;
+        this.draw();
+      });
+    }
+    draw(moving=false) {
+      this.fast=moving;
+      if(this.frame)return;
+      this.frame=requestAnimationFrame(()=>{this.frame=0;this.paint()});
+    }
+    paint(){
+      const c=this.canvas,w=c.clientWidth,h=c.clientHeight;
+      if(!this.m||!w||!h)return;
+      const ratio=this.fast ? Math.min(1,850/Math.max(w,h)) : Math.min(2.5,Math.max(2,devicePixelRatio),2600/Math.max(w,h));
+      const W=Math.ceil(w*ratio),H=Math.ceil(h*ratio),ctx=this.ctx;
+      if(c.width!==W||c.height!==H){
+        c.width=W;c.height=H;
+        this.depth=new Float32Array(W*H);
+        this.buffer=ctx.createImageData(W,H);
+        this.pixels=new Uint32Array(this.buffer.data.buffer);
+        this.layer=document.createElement('canvas');
+        this.layer.width=W;this.layer.height=H;
+      }
+      if(!this.frameFactor || this.lastSize!==w+','+h) {
+        this.lastSize=w+','+h;
+        const positions=this.showCell?this.coords.concat(this.corners):this.coords;
+        const cloud=positions.map(p=>cart(p,this.basis));
+        const {size,center}=bounds(cloud);
+        this.origin=this.basis.map(v=>dot(v,center));
+        const margin=this.showCell?.35:1.35;
+        this.frameFactor=Math.min(Math.max(70,w-64)/(size[0]+margin),Math.max(70,h-164)/(size[1]+margin),Math.min(w,h)/3.6);
+      }
+      const scale=this.zoom*this.frameFactor;
+      const screen=p=>{
+        const [x,y,z]=cart(sub(p,this.origin),this.basis);
+        return {x:w/2+this.pan[0]+x*scale,y:h/2+this.pan[1]+y*scale-3,z:z*scale};
+      };
+      const items=this.projected=this.coords.map((p,i)=>{
+        const rad=radius(this.m.atoms[i].el);
+        const r=(this.style==='space'?.74+rad*.6:this.style==='stick'?.145:.235+rad*.265)*scale;
+        return {...screen(p),r:Math.max(1,r)};
+      });
+      const points=items.map(p=>({x:p.x*ratio,y:p.y*ratio,z:p.z*ratio,r:p.r*ratio}));
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      ctx.clearRect(0,0,w,h);
+      if(this.showCell) this.cell(ctx,this.corners.map(screen));
+      this.depth.fill(-Infinity);
+      this.pixels.fill(0);
+      const bondR=Math.max(.96,(this.style==='stick'?.116:.113)*scale*ratio);
+      if(this.style!=='space') for(const [a,b] of this.edges) this.rod(points[a],points[b],bondR,W,H);
+      points.forEach((p,i)=>this.sphere(p,this.pigments[i],W,H));
+      this.layer.getContext('2d').putImageData(this.buffer,0,0);
+      ctx.save();ctx.resetTransform();ctx.drawImage(this.layer,0,0);ctx.restore();
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      for(const [i,p] of items.entries()){
+        const selected=this.selection.has(i),fixed=this.locks.has(i);
+        if(selected||fixed){
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,p.r+(selected?4:2),0,2*Math.PI);
+          ctx.strokeStyle=selected?'#683deb':'#ed961a';ctx.lineWidth=2;
+          if(!selected)ctx.setLineDash([3,3]);
+          ctx.stroke();ctx.setLineDash([]);
+        }
+        if(this.labels||selected) {
+          ctx.font='bold 12px Segoe UI, sans-serif';
+          const t=this.m.atoms[i].el+(i+1);
+          ctx.strokeStyle='#24304ab0';ctx.lineWidth=2.5;
+          ctx.strokeText(t,p.x,p.y+1);ctx.fillStyle='#fff';ctx.fillText(t,p.x,p.y+1);
+        }
+      }
+      if(this.mode==='measure'&&this.selection.size===2) this.ruler(ctx,items);
+      if(this.axes&&w>460)this.gizmo(ctx,55,h-58);
+      this.callbacks.zoom(Math.round(this.zoom*100));
+    }
+    cell(ctx,corners){
+      const back=corners.reduce((n,p,i)=>p.z<corners[n].z?i:n,0);
+      ctx.lineWidth=1.15;
+      for(let i=0;i<8;i++)for(let bit=1;bit<=4;bit*=2) if(!(i&bit)){
+        const a=corners[i],b=corners[i|bit], hidden=i===back||(i|bit)===back;
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle=hidden?'#98a6c3':'#8491ac';
+        ctx.setLineDash(hidden?[5,4]:[]);ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    sphere(p,pigment,w,h) {
+      const {x,y,z,r}=p,rr=r*r;
+      const top=Math.max(0,Math.ceil(y-r)),bottom=Math.min(h-1,Math.floor(y+r));
+      for(let j=top;j<=bottom;j++){
+        const dy=j-y, span=Math.sqrt(rr-dy*dy);
+        const start=Math.max(0,Math.ceil(x-span)),end=Math.min(w-1,Math.floor(x+span));
+        for(let i=start;i<=end;i++){
+          const dx=i-x,dz=Math.sqrt(Math.max(0,rr-dy*dy-dx*dx)),id=j*w+i;
+          if(z+dz<=this.depth[id])continue;
+          this.depth[id]=z+dz;
+          this.shade(id,pigment,dx/r,dy/r,dz/r,1);
+        }
+      }
+    }
+    // Orthographic ray/cylinder intersection in the bond's projected frame.
+    rod(a,b,r,w,h){
+      const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,span=Math.hypot(dx,dy);
+      if(span<.1)return;
+      const length=Math.hypot(span,dz),u=dx/span,v=dy/span,s=span/length,t=dz/length;
+      const x0=Math.max(0,Math.floor(Math.min(a.x,b.x)-r)),x1=Math.min(w-1,Math.ceil(Math.max(a.x,b.x)+r));
+      const y0=Math.max(0,Math.floor(Math.min(a.y,b.y)-r)),y1=Math.min(h-1,Math.ceil(Math.max(a.y,b.y)+r));
+      for(let j=y0;j<=y1;j++) for(let i=x0;i<=x1;i++){
+        const x=i-a.x,y=j-a.y,across=(y*u-x*v)/r;
+        if(Math.abs(across)>1)continue;
+        const up=Math.sqrt(1-across*across),along=(x*u+y*v+up*r*t)/s;
+        if(along<0||along>length)continue;
+        const z=a.z+along*t+up*r*s,id=j*w+i;
+        if(z<=this.depth[id])continue;
+        this.depth[id]=z;
+        const contact=Math.min(along-a.r,length-along-b.r);
+        this.shade(id,metal,-across*v-up*t*u,across*u-up*t*v,up*s,.70+.30*Math.min(1,Math.max(0,contact/(2.4*r))));
+      }
+    }
+    shade(id,col,x,y,z,occlusion){
+      const diffuse=Math.max(0,-x*.44-y*.67+z*.596);
+      const hg=Math.max(0,-x*.256-y*.389+z*.885);
+      const hg2=hg*hg,hg4=hg2*hg2,hg8=hg4*hg4,hg16=hg8*hg8;
+      const rim=(1-z)*(1-z);
+      const k=(.49+.59*diffuse+.12*z-.09*y+.21*rim)*occlusion;
+      const shine=(108*hg16*hg16*hg16+35*hg8+19*rim+8*Math.max(0,x))*occlusion;
+      const p=this.buffer.data,j=id*4;
+      p[j]=col[0]*k+shine;p[j+1]=col[1]*k+shine;p[j+2]=col[2]*k+shine+5;p[j+3]=255;
+    }
+    ruler(ctx,items){
+      const [i,j]=this.selection,a=items[i],b=items[j];
+      const midX=(a.x+b.x)/2,midY=(a.y+b.y)/2;
+      const d=len(sub(this.coords[i],this.coords[j])).toFixed(3)+' Å';
+      ctx.strokeStyle='#602add';ctx.lineWidth=2;ctx.setLineDash([4,2]);ctx.beginPath();
+      ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);
+      ctx.font='600 12px Segoe UI';ctx.fillStyle='#5223c0';
+      ctx.beginPath();ctx.roundRect(midX-39,midY-12,78,24,6);ctx.fill();
+      ctx.fillStyle='white';ctx.fillText(d,midX,midY);
+    }
+    gizmo(ctx,x,y){
+      const axes=this.basis.map((v,i)=>({v,i})).sort((a,b)=>a.v[2]-b.v[2]);
+      ctx.font='bold 11px Segoe UI';
+      for(const {v:[dx,dy],i} of axes) {
+        if(Math.hypot(dx,dy)<.1)continue;
+        const xx=x+dx*29,yy=y+dy*29;
+        ctx.lineWidth=2;ctx.fillStyle=ctx.strokeStyle=['#e34b5a','#1b9b6d','#4373db'][i];
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(xx,yy);ctx.stroke();
+        ctx.beginPath();ctx.arc(xx,yy,3.2,0,2*Math.PI);ctx.fill();
+        ctx.fillText('XYZ'[i],xx+dx*12,yy+dy*12);
+      }
+      ctx.fillStyle='#71809a';ctx.beginPath();ctx.arc(x,y,3,0,2*Math.PI);ctx.fill();
+    }
+  }
+  globalThis.Viewer=Viewer;
+})();
+
+;
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const all=selector=>Array.from(document.querySelectorAll(selector));
+  const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const icon=name=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${glyphs[name]}</svg>`;
+  all('i[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i));
+  const on=(id,fn)=>$(id).onclick=fn;
+  const dot=el=>`<b class="dot" style="background:${Geo.color(el)}"></b>`;
+  const choose=(group,k,v)=>all(group).forEach(b=>b.classList.toggle('current',b.dataset[k]===v));
+  const fresh=()=>structuredClone(CPInput.defaults);
+  const names={ENERGY:'单点能',ENERGY_FORCE:'能量与力',GEO_OPT:'几何优化',CELL_OPT:'晶胞优化',MD:'分子动力学'};
+  const examples={rutile:'金红石 · TiO₂',silicon:'晶体硅 · Si',benzene:'苯 · C₆H₆',water:'水分子 · H₂O'};
+  const safeName=name=>String(name).replace(/[^a-zA-Z0-9_.+-]+/g,'_').replace(/^[.+-]+/,'').slice(0,120).replace(/^_+$/,'')||'structure';
+  let model,s,filename,result,tab='general',view='canvas',page=0,counts={},dirty=false;
+  const history=[],future=[];
+  const modal=$('modal'),menu=$('menu'),fields=$('fields'),code=$('code'),main=document.querySelector('main');
+  const viewer=new Viewer($('scene'),{pick,hover,zoom:p=>$('zoom').textContent=p+'%'});
+  let toastTimer;
+  function toast(t) {
+    clearTimeout(toastTimer);
+    $('toast').textContent=t;$('toast').hidden=false;
+    toastTimer=setTimeout(()=>$('toast').hidden=true,3300);
+  }
+  function dialog(title,body,confirm=null,action='确定',extra=''){
+    if(menu.matches(':popover-open'))menu.hidePopover();
+    modal.innerHTML=`<div class="row head"><h2>${esc(title)}</h2><div class="stretch"></div><button class="square" id="closeDialog" title="关闭">${icon('X')}</button></div>
+      <div class="contents stack">${body}<div class="error" hidden role="alert"></div></div>
+      <div class="row actions">${extra}<div class="stretch"></div>${confirm?'<button class="btn" id="cancel">取消</button>':''}<button class="btn primary" id="ok">${esc(action)}</button></div>`;
+    on('closeDialog',()=>modal.close());
+    if(confirm)on('cancel',()=>modal.close());
+    on('ok',()=>{
+      try{ if(confirm&&confirm()===false)return;modal.close(); }
+      catch(err){const error=modal.querySelector('.error');error.textContent=err.message;error.hidden=false;error.scrollIntoView({block:'center'});}
+    });
+    if(!modal.open)modal.showModal();
+    modal.scrollTop=0;
+  }
+  function pop(anchor,html,handler,align='right'){
+    menu.innerHTML=html;
+    menu.showPopover();
+    const r=anchor.getBoundingClientRect(),w=menu.offsetWidth,h=menu.offsetHeight;
+    menu.style.left=Math.max(8,Math.min(innerWidth-w-8,align==='left'?r.left:r.right-w))+'px';
+    menu.style.top=Math.max(8,r.bottom+h+12>innerHeight?r.top-h-6:r.bottom+6)+'px';
+    menu.onclick=e=>{
+      const b=e.target.closest('[data-item]');if(!b)return;
+      menu.hidePopover();handler(b.dataset.item);
+    };
+  }
+  const item=(id,glyph,t)=>`<button data-item="${id}">${icon(glyph)}${esc(t)}</button>`;
+  const paragraphs=(items,cls='')=>items.map(t=>`<p class="${cls}">${esc(t)}</p>`).join('');
+  function issueList(){
+    return `<div class="issues">${result.errors.length?'<h3 class="bad">请先修正以下问题</h3>':!result.warnings.length?'<h3 class="accent">基础参数检查通过</h3>':''}${paragraphs(result.errors,'bad')}${paragraphs(result.warnings,'warn')}</div>`;
+  }
+  function checks(allowDownload=false){
+    const files=result.files.map(f=>`<div>${esc(f)}</div>`).join('');
+    dialog('输入检查',issueList()+(files?`<div><h3>运行环境需要提供</h3><div class="prose">${files}</div></div>`:'')+
+      `<p class="note">按 CP2K 2023.2 检查常用参数和基组匹配。请在计算环境确认数据文件路径，并对截断能、基组、k 点和 SCF 做收敛测试。</p>`,
+      allowDownload?exportInput:null,allowDownload?'继续导出':'知道了');
+  }
+  function highlight(line){
+    const [,indent,first,rest]=/^(\s*)(\S*)(.*)$/.exec(line);
+    if(first.startsWith('&'))return indent+'<b class="seg">'+esc(first+(first==='&END'?rest:''))+'</b>'+(first==='&END'?'':esc(rest));
+    const cls=/^\s*[+-]?\d/.test(rest)?'num':'val';
+    return indent+'<span class="kw">'+esc(first)+'</span><span class="'+cls+'">'+esc(rest)+'</span>';
+  }
+  const keywords={
+    project:'PROJECT',run:'RUN_TYPE',charge:'CHARGE',multiplicity:'MULTIPLICITY',uks:'UKS',
+    cutoff:'CUTOFF',relCutoff:'REL_CUTOFF',eps:'EPS_SCF',maxScf:'MAX_SCF',scf:'&SCF',
+    smear:'&DIAGONALIZATION',kmesh:'SCHEME',optimizer:'OPTIMIZER',maxIter:'MAX_ITER',pressure:'EXTERNAL_PRESSURE',
+    ensemble:'ENSEMBLE',temperature:'TEMPERATURE',steps:'STEPS',timestep:'TIMESTEP',
+    dataDir:'BASIS_SET_FILE_NAME',basis:'&KIND',d3:'&XC_FUNCTIONAL'
+  };
+  function preview(changed){
+    result=CPInput.generate(model,s);
+    result.warnings.unshift(...model.warnings);
+    const {text,errors,warnings}=result;
+    $('outname').textContent=(s.project||'structure')+'.inp';
+    const lines=text?text.trimEnd().split('\n'):[];
+    $('lines').textContent=lines.length+' 行';
+    $('copy').disabled=$('jump').disabled=!text;
+    $('download').setAttribute('aria-label',text?'导出 .inp':'查看导出前需要解决的问题');
+    $('validation').className='row '+(errors.length?'bad':warnings.length?'warn':'');
+    $('validation').innerHTML=(errors.length?icon('CircleX')+errors.length+' 项错误':warnings.length?icon('TriangleAlert')+warnings.length+' 项提醒':icon('CircleCheck')+'参数检查通过')+
+      '<span>查看详情</span>'+icon('ChevronRight');
+    const sy=code.scrollTop,sx=code.scrollLeft;
+    code.innerHTML=text?'<pre>'+lines.map(l=>'<span class="line">'+highlight(l)+'</span>').join('')+'</pre>':issueList();
+    code.scrollTop=text?sy:0;code.scrollLeft=text?sx:0;
+    if(text&&keywords[changed]){
+      const n=lines.findIndex(line=>line.trim().split(/\s+/,1)[0]===keywords[changed]);
+      if(n>=0)jumpTo(n,true);
+    }
+  }
+  function jumpTo(n,keepVisible=false){
+    const target=code.querySelectorAll('.line')[n]; if(!target)return;
+    const y=target.offsetTop-code.scrollTop;
+    if(!keepVisible||y<2||y>code.clientHeight-42)code.scrollTop=Math.max(0,target.offsetTop-65);
+    code.scrollLeft=0;target.classList.add('hl');
+    setTimeout(()=>target.classList.remove('hl'),1500);
+  }
+  on('validation',()=>checks());
+  on('jump',()=>{
+    const links=result.text.split('\n').map((t,i)=>/^\s*&(GLOBAL|FORCE_EVAL|DFT|MGRID|POISSON|SCF|KPOINTS|XC|SUBSYS|CELL|COORD|KIND|MOTION|CONSTRAINT)\b/.test(t)?item(i,'ChevronRight',t.trim()):'');
+    pop($('jump'),links.join(''),n=>jumpTo(+n));
+  });
+  const tip=text=>text?`<span class="tip" title="${esc(text)}">${icon('Info')}</span>`:'';
+  const field=(label,control,hint)=>`<label class="field"><span>${label}${tip(hint)}</span>${control}</label>`;
+  const section=(name,glyph,body)=>`<div class="group">${name?'<h3>'+icon(glyph)+name+'</h3>':''}${body}</div>`;
+  const pair=(a,b)=>`<div class="duo">${a}${b}</div>`;
+  const options=(values,current)=>Object.entries(values).map(([k,t])=>`<option value="${esc(k)}" ${k===current?'selected':''}>${esc(t)}</option>`).join('');
+  const select=(attrs,body)=>`<span class="select"><select ${attrs}>${body}</select>${icon('ChevronDown')}</span>`;
+  const choice=(label,key,values,hint)=>field(label,select('data-key="'+key+'" id="'+key+'"',options(values,s[key])),hint);
+  const num=(label,key,unit='',hint='')=>field(label,`<span class="inputwrap"><input id="${key}" type="number" step="any" data-key="${key}" value="${esc(s[key])}"><span>${unit}</span></span>`,hint);
+  const textField=(label,key,placeholder='',hint='')=>field(label,`<input id="${key}" spellcheck="false" data-key="${key}" value="${esc(s[key])}" placeholder="${esc(placeholder)}">`,hint);
+  const stepper=(label,key,hint)=>`<div class="field"><span>${label}${tip(hint)}</span><div class="step"><button title="减小${label}" data-step="-1">${icon('Minus')}</button><input aria-label="${label}" type="number" data-key="${key}" id="${key}" value="${esc(s[key])}"><button title="增大${label}" data-step="1">${icon('Plus')}</button></div></div>`;
+  const toggle=(key,name,checked=s[key],disabled=false)=>`<label class="switchline"><strong>${name}</strong><input type="checkbox" role="switch" data-key="${key}" id="${key}" ${checked?'checked':''} ${disabled?'disabled':''}></label>`;
+  const action=(id,glyph,label)=>`<button class="btn wide" data-action="${id}">${icon(glyph)}${label}</button>`;
+  const badge=(label,v)=>`<div class="keyval"><span>${label}</span><b>${v}</b></div>`;
+  const pickKind=el=>s.kinds[el]||CPData.elements[el]?.[0];
+  function general(){
+    const family=[...new Set(Object.keys(counts).map(el=>pickKind(el)?.basis.split('-')[0]||'未匹配'))];
+    const method=`<div class="keyval"><span>交换关联泛函</span><b class="pill">PBE · GGA</b></div>
+      <button data-action="basis" class="keyval"><span>基组与赝势</span><b>${family.length===1?esc(family[0]):'自定义'} / GTH-PBE ${icon('ChevronRight')}</b></button>`;
+    let html=section('','',
+      textField('项目名称','project','project_name')+
+      choice('计算类型','run',Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v+'　'+k])))+
+      choice('边界条件','periodic',{...(!['XYZ','NONE'].includes(s.periodic)?{[s.periodic]:s.periodic+' 不支持，请重选'}:{}),XYZ:'三维周期　XYZ',NONE:'孤立体系　NONE'})+
+      pair(stepper('总电荷','charge'),stepper('自旋多重度','multiplicity','多重度 = 2S + 1。大于 1 时自动启用 UKS。')))+
+      section('计算方法','Atom',method+toggle('d3','色散校正　DFT-D3(BJ)'));
+    if(s.run==='MD')html+=section('分子动力学','Activity',
+      choice('系综','ensemble',{NVT:'NVT　CSVR 恒温',NVE:'NVE　微正则'})+
+      pair(num(s.ensemble==='NVT'?'目标温度':'初始温度','temperature','K'),num('时间步长','timestep','fs'))+num('模拟步数','steps'));
+    else if(s.run.endsWith('_OPT'))html+=section(names[s.run],'Settings2',
+      pair(choice('优化算法','optimizer',{BFGS:'BFGS',LBFGS:'LBFGS',CG:'CG'}),num('最大步数','maxIter'))+
+      (s.run==='CELL_OPT'?num('外部压力','pressure','bar'):''));
+    return html;
+  }
+  function electronic(){
+    const diag=s.scf==='DIAGONALIZATION';
+    return section('基组与赝势','Layers3',action('basis','Database','按元素选择基组')+
+      textField('CP2K 数据目录','dataDir','留空使用文件名','填写运行机器上的路径，例如 /opt/cp2k/data。留空时由 CP2K 查找文件。'))+
+      section('平面波网格','Grid2x2',pair(num('CUTOFF','cutoff','Ry'),num('REL_CUTOFF','relCutoff','Ry')))+
+      section('自洽场 SCF','Orbit',
+        choice('求解算法','scf',{OT:'轨道变换　OT',DIAGONALIZATION:'对角化　DIAGONALIZATION'})+
+        pair(num('收敛阈值','eps','','EPS_SCF'),num('最大迭代','maxScf'))+
+        toggle('uks','自旋极化　UKS',s.uks||+s.multiplicity>1,+s.multiplicity>1)+
+        (diag?toggle('smear','费米展宽　300 K'):'')+
+        `<div class="field"><span>k 点网格 ${tip('1 × 1 × 1 默认使用 Γ 点。多 k 点需要三维周期和对角化算法。')}</span>
+        <div class="trio">${s.kmesh.map((n,i)=>`<input type="number" min="1" data-mesh="${i}" aria-label="k 点 ${'ABC'[i]}" value="${esc(n)}">`).join('')}</div></div>
+        <p class="note">${diag?'多 k 点使用 Monkhorst-Pack 网格。':'OT 适合有带隙体系的 Γ 点计算。金属或多 k 点计算请选择对角化。'}</p>`);
+  }
+  function cellFields(){
+    const fixed=s.fixed.slice(0,24).join(', ')+(s.fixed.length>24?' …':'');
+    return section('晶格矢量','Box',model.cell.map((v,i)=>badge('ABC'[i]+' (Å)',v.map(n=>n.toFixed(3)).join('　'))).join('')+
+      badge('体积',Geo.volume(model.cell).toFixed(3)+' Å³')+action('editCell','Pencil','编辑晶胞')+
+      (s.periodic==='XYZ'?action('expand','Boxes','构建超胞'):action('center','Focus','生成真空盒并居中')))+
+      section('固定原子','LockKeyhole',badge('已固定',s.fixed.length+' / '+model.atoms.length)+
+        (fixed?`<p class="note">${fixed}</p>`:'')+action('fixed','List','按编号设置')+
+        '<p class="note">可在结构视图中按 Shift 多选原子，或在原子列表中批量固定。固定三个方向，编号从 1 开始。</p>');
+  }
+  function renderFields(reset=false){
+    const top=fields.scrollTop;
+    choose('#tabs button','tab',tab);
+    fields.innerHTML=tab==='general'?general():tab==='electronic'?electronic():cellFields();
+    fields.scrollTop=reset?0:top;
+  }
+  function changeTab(name){tab=name;renderFields(true)}
+  all('[data-tab]').forEach(b=>b.onclick=()=>changeTab(b.dataset.tab));
+  fields.addEventListener('input',e=>{
+    const el=e.target,key=el.dataset.key;
+    if(!key&&el.dataset.mesh===undefined)return;
+    if(key==='periodic'){changeBoundary(el.value);return;}
+    if(key) s[key]=el.type==='checkbox'?el.checked:el.value;
+    else s.kmesh[+el.dataset.mesh]=el.value;
+    if(key==='scf'&&s.scf==='OT')s.smear=false;
+    dirty=true;
+    if(['run','scf','ensemble'].includes(key))renderFields();
+    preview(key||'kmesh');
+  });
+  fields.onclick=e=>{
+    const button=e.target.closest('button');if(!button)return;
+    if(button.dataset.step){
+      const el=button.parentElement.querySelector('input');
+      el.value=Math.max(el.id==='multiplicity'?1:-2147483647,(Number(el.value)||0)+Number(button.dataset.step));
+      el.dispatchEvent(new Event('input',{bubbles:true}));return;
+    }
+    ({basis:editBasis,editCell,expand:supercell,center:vacuum,fixed:editLocks})[button.dataset.action]?.();
+  };
+  function editBasis(){
+    const html=Object.entries(counts).map(([el,n])=>{
+      const ks=CPData.elements[el], k=pickKind(el);
+      if(!ks)return '<p class="bad">'+el+' 暂无匹配的基组和赝势</p>';
+      const label=`<span class="element">${dot(el)}${el} × ${n}</span><span class="stretch"></span>${esc(k.potential)}`;
+      return field(label,select('data-kind="'+el+'"',ks.map((v,i)=>`<option value="${i}" ${v.basis===k.basis?'selected':''}>${v.basis}　·　${v.file}</option>`).join('')));
+    }).join('');
+    dialog('基组与赝势',html+'<p class="note">基于 CP2K 2023.2 的 MOLOPT 库，按价电子数匹配 GTH-PBE 赝势。实际计算前请确认数据文件可用。</p>',()=>{
+      s.kinds={};
+      all('[data-kind]').forEach(el=>s.kinds[el.dataset.kind]=CPData.elements[el.dataset.kind][+el.value]);
+      dirty=true;renderFields();preview('basis');
+    },'应用','<button class="btn plain" id="basisDefault">恢复默认</button>');
+    on('basisDefault',()=>all('[data-kind]').forEach(el=>el.selectedIndex=0));
+  }
+
+  function molecularInfo(){
+    counts={};
+    for(const a of model.atoms) counts[a.el]=(counts[a.el]||0)+1;
+    const gcd=(a,b)=>b?gcd(b,a%b):a;
+    const d=s.periodic==='XYZ'?Object.values(counts).reduce(gcd):1;
+    const elements=Object.keys(counts);
+    const formula=elements.map(el=>el+(counts[el]===d?'':'<sub>'+counts[el]/d+'</sub>')).join('');
+    const legend=elements.slice(0,6).map(el=>`<button class="element" title="选择所有 ${el} 原子" data-el="${el}">${dot(el)}${el} <span>${counts[el]}</span></button>`).join('');
+    $('molecule').innerHTML=`<div class="row"><strong title="${s.periodic==='XYZ'?'最简式':'分子组成'}">${formula}</strong><span>${model.atoms.length} 个原子</span></div><div class="legend">${legend}${elements.length>6?'…':''}</div>`;
+    $('cellbar').innerHTML=icon('Box')+model.cell.map((v,i)=>`<span>${'abc'[i]} <b>${Geo.len(v).toFixed(3)}</b> Å</span>`).join('')+
+      '<div class="stretch"></div><button class="link" id="editCell" title="编辑晶格矢量和晶胞">'+icon('Pencil')+' 晶胞</button>';
+    on('editCell',editCell);
+    viewer.locks=new Set(s.fixed.map(i=>i-1));
+  }
+  function snapshot(){
+    return {model:structuredClone(model),fixed:[...s.fixed],periodic:s.periodic,showCell:viewer.showCell};
+  }
+  function remember(reason='edit'){
+    history.push({...snapshot(),reason});if(history.length>30)history.shift();future.length=0;
+  }
+  function refresh(reset=false,clear=false){
+    dirty=true;
+    $('undo').disabled=!history.length;$('redo').disabled=!future.length;
+    if(clear)viewer.selection.clear();
+    molecularInfo();renderFields();viewer.setModel(model,reset);
+    updateSelection();preview();
+  }
+  function previous(src,dst){
+    if(!src.length)return;
+    const state=src.pop();dst.push({...snapshot(),reason:state.reason});model=state.model;
+    s.fixed=state.fixed;s.periodic=state.periodic;viewer.showCell=state.showCell;
+    refresh(true,true);
+  }
+  on('undo',()=>previous(history,future));
+  on('redo',()=>previous(future,history));
+  function changeBoundary(periodic){
+    const last=history.at(-1);
+    if(periodic==='XYZ'&&last?.reason==='autoBox'&&last.periodic==='XYZ'){
+      previous(history,future);toast('已恢复原有晶胞与坐标。');return;
+    }
+    remember(periodic==='NONE'?'autoBox':'boundary');s.periodic=periodic;viewer.showCell=periodic==='XYZ';
+    if(periodic==='NONE'){
+      model=Geo.box(model);toast('已生成孤立计算盒并居中，四周至少留出 7 Å。可撤销。');
+    }else toast('已切换为三维周期，请核对晶格矢量。');
+    refresh(true);
+  }
+  function numbers(ids,integer=false){
+    return ids.map(id=>{
+      const el=$(id), n=Number(el.value);
+      if(!el.value.trim()||!Number.isFinite(n)||Math.abs(n)>1e6||(integer&&!Number.isInteger(n)))
+        throw Error(integer?'请输入有效的整数。':'请填入有效数值，绝对值不超过 10⁶。');
+      return n;
+    });
+  }
+  const inputN=(id,v)=>`<input type="number" id="${id}" step="any" value="${v}" aria-label="${id}">`;
+  const rowN=(prefix,values)=>'<div class="trio">'+values.map((v,i)=>inputN(prefix+i,v)).join('')+'</div>';
+  function editCell(){
+    const table=model.cell.map((v,i)=>field('晶格矢量 '+'ABC'[i]+' (Å)',rowN('v'+i,v))).join('');
+    dialog('编辑晶胞',table+toggle('scaled','同步缩放原子，保持分数坐标',s.periodic==='XYZ')+
+      '<p class="note">每行依次填写 X、Y、Z 分量。关闭同步缩放后，笛卡尔坐标保持不变。</p>',()=>{
+      const cell=[0,1,2].map(i=>numbers([0,1,2].map(j=>'v'+i+j)));
+      if(!(Geo.volume(cell)>1e-9))throw Error('晶胞体积需为正，请检查各方向。');
+      const atoms=$('scaled').checked?model.atoms.map(a=>Geo.point(a.el,Geo.cart(Geo.frac(Geo.vec(a),model.cell),cell))):model.atoms;
+      if(atoms.some(a=>Geo.vec(a).some(n=>!Number.isFinite(n)||Math.abs(n)>1e6)))throw Error('缩放后坐标超出可用范围。');
+      remember();model={...model,cell,atoms};refresh(true);
+    },'应用');
+  }
+  function vacuum(){
+    dialog('生成真空盒',field('各方向的最小真空厚度 (Å)',inputN('padding',7))+
+      '<p class="note">按分子跨度生成正交立方盒，所有原子整体平移至盒子中央。</p>',()=>{
+      const [p]=numbers(['padding']);if(p<=0||p>1000)throw Error('请输入 0 至 1,000 之间的正数。');
+      remember();model=Geo.box(model,p);refresh(true);
+    },'应用');
+  }
+  function supercell(){
+    dialog('构建超胞',field('沿 A、B、C 方向的重复次数',rowN('repeat',[2,2,1]))+
+      '<p class="note">原子和固定约束会一起复制，计算量会随原子数增加。请重新检查总电荷、自旋与 k 点网格。</p>',()=>{
+      const n=numbers(['repeat0','repeat1','repeat2'],true);
+      const larger=Geo.expand(model,n,s.fixed);
+      if(n.every(x=>x===1))throw Error('请至少增大一个方向的重复次数。');
+      remember();model=larger;s.fixed=[...model.fixed];refresh(true,true);
+      toast('超胞已生成，共 '+model.atoms.length+' 个原子');
+    },'构建');
+  }
+  function editLocks(){
+    dialog('固定原子',field('原子编号','<textarea placeholder="例如 1, 3-8, 12" id="locks">'+s.fixed.join(', ')+'</textarea>')+
+      '<p class="note">编号从 1 开始，可用空格或逗号分隔，也可输入连续范围。留空可解除全部固定。</p>',()=>{
+      const ids=new Set();
+      for(const part of $('locks').value.trim().split(/[\s,，]+/).filter(Boolean)){
+        const m=/^(\d+)(?:[-:](\d+))?$/.exec(part);
+        if(!m)throw Error('无法识别编号 '+part.slice(0,30));
+        const a=+m[1],b=+(m[2]||m[1]);
+        if(a<1||b<a||b>model.atoms.length)throw Error('编号范围应介于 1 和 '+model.atoms.length+' 之间。');
+        for(let k=a;k<=b;k++)ids.add(k);
+      }
+      remember();s.fixed=[...ids].sort((a,b)=>a-b);refresh();
+    },'应用');
+  }
+  function changeLocks(ids){
+    if(!ids.length)return;
+    const release=ids.every(id=>viewer.locks.has(id));
+    const set=new Set(s.fixed);
+    for(const id of ids)release?set.delete(id+1):set.add(id+1);
+    remember();s.fixed=[...set].sort((a,b)=>a-b);refresh();
+  }
+  function editAtom(index){
+    const isNew=index===undefined;
+    const a=isNew?Geo.point('H',Geo.cart([.5,.5,.5],model.cell)):model.atoms[index];
+    const body=field('元素符号',`<input id="symbol" maxlength="2" value="${a.el}" spellcheck="false">`)+
+      field('笛卡尔坐标 X、Y、Z (Å)',rowN('pos',Geo.vec(a)))+
+      toggle('fixAtom','固定该原子',viewer.locks.has(index));
+    dialog(isNew?'添加原子':'编辑原子 #'+(index+1),body,()=>{
+      const el=$('symbol').value.trim(),pos=numbers(['pos0','pos1','pos2']);
+      if(!/^[a-zA-Z]{1,2}$/.test(el))throw Error('请填写正确的元素符号。');
+      const next=Structures.parse('1\natom\n'+el+' '+pos.join(' '),'atom.xyz').atoms[0];
+      if(isNew&&model.atoms.length>=10000)throw Error('结构已达到 10,000 个原子的上限。');
+      remember();
+      const id=isNew?model.atoms.length:index;
+      model.atoms[id]=next;
+      s.fixed=s.fixed.filter(n=>n!==id+1);
+      if($('fixAtom').checked)s.fixed.push(id+1);
+      viewer.selection=new Set([id]);
+      refresh(isNew);
+    },isNew?'添加':'应用',!isNew&&model.atoms.length>1?'<button class="btn bad" id="remove">'+icon('Trash2')+'删除原子</button>':'');
+    if($('remove'))on('remove',()=>{
+      remember();model.atoms.splice(index,1);
+      s.fixed=s.fixed.filter(n=>n!==index+1).map(n=>n>index+1?n-1:n);
+      modal.close();refresh(false,true);toast('原子已删除，可用 Ctrl+Z 撤销');
+    });
+  }
+  function hover(i,x,y){
+    const el=$('hover'),a=model?.atoms[i];
+    el.hidden=!a;
+    if(!a)return;
+    el.textContent=a.el+' #'+(i+1)+(viewer.locks.has(i)?' · 已固定':'');
+    el.style.left=Math.min(x+14,$('stage').clientWidth-el.offsetWidth-4)+'px';
+    el.style.top=Math.max(y-36,8)+'px';
+  }
+  function pick(i,multi){
+    const sel=viewer.selection;
+    if(i<0)sel.clear();
+    else if(viewer.mode==='measure'){
+      if(sel.size>=2)sel.clear();sel.add(i);
+    }else if(multi){
+      if(sel.has(i))sel.delete(i);else sel.add(i);
+    }else{sel.clear();sel.add(i);}
+    updateSelection();
+  }
+  function updateSelection(){
+    const ids=[...viewer.selection],n=ids.length,locked=ids.every(i=>viewer.locks.has(i)),bar=$('selection');
+    bar.hidden=n===0&&viewer.mode!=='measure';
+    const lockText=locked?'解除固定':'固定所选';
+    $('lockRows').disabled=!n;$('lockRows').textContent=n?lockText:'固定所选';
+    if(viewer.mode==='measure'){
+      let message='请选择'+(n?'第二':'第一')+'个原子';
+      if(n===2){
+        const delta=Geo.sub(...ids.map(i=>Geo.vec(model.atoms[i])));
+        message='直线距离　'+Geo.len(delta).toFixed(4)+' Å';
+        if(s.periodic==='XYZ'){
+          const near=Geo.nearestImage(delta,model.cell);
+          message+='<br>周期最短　'+(near?near.distance.toFixed(4)+' Å':'晶胞过于倾斜');
+        }
+      }
+      bar.innerHTML='<span>'+message+'</span><button id="exitSelect" class="square" title="退出测距">'+icon('X')+'</button>';
+    }else if(n){
+      bar.innerHTML=`<strong>${n===1?model.atoms[ids[0]].el+' #'+(ids[0]+1):'已选 '+n+' 个'}</strong><b class="sep"></b>${n===1?'<button class="link" id="editPicked">'+icon('Pencil')+'编辑</button>':''}
+        <button class="link" id="fixPicked">${icon(locked?'LockKeyholeOpen':'LockKeyhole')}${lockText}</button>
+        <button class="square" id="exitSelect" title="取消选择">${icon('X')}</button>`;
+      if(n===1)on('editPicked',()=>editAtom(ids[0]));
+      on('fixPicked',()=>changeLocks(ids));
+    }else bar.innerHTML='';
+    if($('exitSelect'))on('exitSelect',()=>mode('rotate',true));
+    if(view==='table')table();
+    viewer.draw();
+  }
+  function mode(m,clear=false){
+    if(clear||viewer.mode==='measure'||m==='measure')viewer.selection.clear();
+    viewer.setMode(m);choose('[data-mode].square','mode',m);updateSelection();
+  }
+  all('button[data-mode]').forEach(b=>b.onclick=()=>mode(b.dataset.mode));
+  on('molecule',e=>{
+    const el=e.target.closest('[data-el]')?.dataset.el;if(!el)return;
+    mode('rotate',true);
+    model.atoms.forEach((a,i)=>{if(a.el===el)viewer.selection.add(i)});
+    updateSelection();
+  });
+  $('render').onchange=e=>{viewer.style=e.target.value;viewer.draw()};
+  on('display',()=>{
+    const checks={showCell:'晶胞边框',labels:'原子标签',axes:'坐标轴'};
+    const items=Object.entries(checks).map(([k,v])=>item(k,viewer[k]?'Check':'Minus',v)).join('');
+    pop($('display'),items+'<hr><small>视角</small>'+['x','y','z'].map(a=>item(a,'Box','沿 '+a.toUpperCase()+' 轴查看')).join('')+'<hr>'+item('png','Camera','保存视图 PNG'),k=>{
+      if(k==='png')viewer.canvas.toBlob(blob=>{if(blob)download(blob,safeName(s.project)+'.png')});
+      else if(Object.hasOwn(checks,k)){
+        viewer[k]=!viewer[k];if(k==='showCell')viewer.fit();else viewer.draw();
+      }else viewer.home(k);
+    });
+  });
+  on('fit',()=>viewer.home());on('zoom',()=>viewer.fit());
+  on('more',()=>viewer.zoomBy(1.2));on('less',()=>viewer.zoomBy(1/1.2));
+  function table(){
+    const q=$('filter').value.trim().toLowerCase().replace(/^#/,'');
+    const ids=model.atoms.map((_,i)=>i).filter(i=>!q||model.atoms[i].el.toLowerCase()===q||String(i+1)===q);
+    const size=100,pages=Math.max(1,Math.ceil(ids.length/size)),sel=viewer.selection;
+    page=Math.min(pages-1,Math.max(0,page));
+    const visible=ids.slice(page*size,(page+1)*size),top=$('rows').scrollTop;
+    const body=visible.map(i=>{
+      const a=model.atoms[i],lock=viewer.locks.has(i);
+      return `<tr class="${sel.has(i)?'selected':''}"><td><input type="checkbox" data-row="${i}" aria-label="选择原子 ${i+1}" ${sel.has(i)?'checked':''}></td>
+        <td>${i+1}</td><td><span class="element">${dot(a.el)}${a.el}</span></td>
+        ${Geo.vec(a).map(n=>'<td>'+n.toFixed(5)+'</td>').join('')}
+        <td><button class="square ${lock?'accent':''}" data-fix="${i}" title="${lock?'解除固定':'固定'}">${icon(lock?'LockKeyhole':'LockKeyholeOpen')}</button></td>
+        <td><button class="square" data-edit="${i}" title="编辑原子">${icon('Pencil')}</button></td></tr>`;
+    }).join('');
+    const checked=ids.length>0&&ids.every(i=>sel.has(i));
+    $('rows').innerHTML=`<table><thead><tr><th><input type="checkbox" id="allRows" title="全选筛选出的原子" ${checked?'checked':''}></th><th>#</th><th>元素</th><th>X (Å)</th><th>Y (Å)</th><th>Z (Å)</th><th>固定</th><th>编辑</th></tr></thead><tbody>${body}</tbody></table>`;
+    $('rows').scrollTop=top;
+    $('paging').innerHTML=`<span>${ids.length} 个原子 · 已选 ${sel.size}</span><button class="link" id="clearRows">清空选择</button><div class="stretch"></div><button class="square" id="prev" title="上一页" ${page?'':'disabled'}>${icon('ChevronLeft')}</button>${page+1} / ${pages}<button class="square" id="next" title="下一页" ${page+1<pages?'':'disabled'}>${icon('ChevronRight')}</button>`;
+    on('allRows',()=>{ids.forEach(i=>checked?sel.delete(i):sel.add(i));updateSelection()});
+    on('clearRows',()=>mode('rotate',true));
+    on('prev',()=>{page--;$('rows').scrollTop=0;table()});on('next',()=>{page++;$('rows').scrollTop=0;table()});
+  }
+  on('rows',e=>{
+    const el=e.target.closest('[data-fix],[data-edit],[data-row]');if(!el)return;
+    const d=el.dataset;
+    if(d.edit!==undefined)editAtom(+d.edit);
+    if(d.fix!==undefined)changeLocks([+d.fix]);
+    if(d.row!==undefined)pick(+d.row,true);
+  });
+  $('filter').oninput=()=>{page=0;table()};
+  on('addAtom',()=>editAtom());
+  on('lockRows',()=>changeLocks([...viewer.selection]));
+  function changeView(v){
+    view=v;choose('[data-view]','view',v);
+    $('grid').hidden=v!=='table';$('stage').hidden=v!=='canvas';
+    if(v==='table'&&viewer.mode==='measure')mode('rotate',true);
+    if(v==='table')table();else viewer.draw();
+  }
+  all('[data-view]').forEach(b=>b.onclick=()=>changeView(b.dataset.view));
+  function fullscreen(id){
+    if(id)main.dataset.full=id;else delete main.dataset.full;
+    all('main>section').forEach(el=>el.classList.toggle('full',el.id===id));
+    all('[data-expand]').forEach(el=>{
+      el.innerHTML=icon(id?'Minimize':'Maximize');
+      el.title=id?'还原布局 (Esc)':'展开'+(el.dataset.expand==='model'?'结构视图':'输入预览');
+    });
+    viewer.draw();
+  }
+  all('[data-expand]').forEach(b=>b.onclick=()=>fullscreen(main.dataset.full?'':b.dataset.expand));
+  function panel(p){
+    fullscreen('');main.dataset.panel=p;choose('#switcher button','panel',p);viewer.draw();
+  }
+  all('#switcher button').forEach(b=>b.onclick=()=>panel(b.dataset.panel));
+
+  function download(content,name){
+    const blob=content instanceof Blob?content:new Blob([content],{type:'text/plain;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }
+  function exportInput(){
+    if(!result.text)return;
+    download(result.text,s.project+'.inp');toast('已请求下载 '+s.project+'.inp');
+  }
+  function saveProject(){
+    try{
+      download(StudioIO.save(model,s,filename),safeName(s.project)+'.cp2k.json');
+      dirty=false;toast('项目已导出为 JSON，重新导入可恢复设置');
+    }catch(err){dialog('无法保存项目','<p>'+esc(err.message)+'</p>')}
+  }
+  on('save',saveProject);
+  on('download',()=>{
+    if(result.errors.length)checks();
+    else if(result.warnings.length)checks(true);
+    else exportInput();
+  });
+  on('copy',async()=>{
+    if(!result.text)return;
+    try{await navigator.clipboard.writeText(result.text);toast('已复制完整输入文件')}
+    catch{
+      dialog('复制输入文件','<p>请按 Ctrl+C 复制下方文本。</p><textarea id="manual" readonly></textarea>');
+      $('manual').value=result.text;$('manual').select();
+    }
+  });
+  function loadModel(m,source,settings=null){
+    filename=source;
+    const periodic=m.periodic||(m.cell?'XYZ':'NONE');
+    if(!m.cell){
+      m=Geo.box(m);
+      if(m.format!=='示例')m.warnings.push('未提供晶胞，已整体平移并生成真空盒，最小边距为 7 Å。请确认边界条件。');
+    }
+    s=settings||{...fresh(),project:safeName(m.name),periodic,fixed:[...m.fixed]};
+    model=m;
+    $('filename').textContent=filename;
+    document.title=filename+' · CP2K Studio';
+    $('filter').value='';page=0;
+    history.length=0;future.length=0;
+    tab='general';view='canvas';viewer.showCell=s.periodic!=='NONE';
+    viewer.setMode('rotate');choose('[data-mode].square','mode','rotate');
+    panel('model');changeView('canvas');refresh(true,true);
+    if(s.periodic==='NONE')viewer.home('z');
+    fields.scrollTop=0;code.scrollTop=0;code.scrollLeft=0;
+    dirty=false;
+  }
+  function replaceModel(m,source,settings=null){
+    const install=()=>{
+      loadModel(m,source,settings);
+      toast((settings?'项目已恢复':'已载入 '+model.atoms.length+' 个原子')+(result.errors.length?'，请查看输入错误':result.warnings.length?'，请查看输入检查提醒':''));
+    };
+    if(!dirty){install();return}
+    dialog('切换结构','<p class="prose">当前项目有未保存的修改。切换到 '+esc(source)+' 后将替换当前结构和计算设置。</p>',install,'继续切换','<button class="btn" id="keep">先保存项目</button>');
+    on('keep',()=>{modal.close();saveProject()});
+  }
+  async function openFiles(files){
+    if(!files.length)return;
+    try{
+      const {model:m,filename:name,settings}=await StudioIO.read(files);
+      replaceModel(m,name,settings);
+    }catch(err){dialog('无法导入文件','<p class="prose">'+esc(err.message)+'</p>')}
+  }
+  on('import',()=>$('upload').click());
+  $('upload').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';openFiles(files)};
+  window.addEventListener('dragover',e=>{
+    if(!e.dataTransfer.types.includes('Files'))return;
+    e.preventDefault();if(!modal.open)$('drop').hidden=false;
+  });
+  window.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').hidden=true});
+  window.addEventListener('drop',e=>{
+    e.preventDefault();$('drop').hidden=true;if(!modal.open)openFiles([...e.dataTransfer.files]);
+  });
+  on('file',()=>{
+    const list=Object.entries(examples).map(([k,t])=>item(k,'Box',t)).join('');
+    pop($('file'),'<small>示例结构</small>'+list+'<hr>'+item('save','Save','保存项目 JSON')+item('open','FolderOpen','打开结构或项目')+item('xyz','FileDown','导出结构 extXYZ'),k=>{
+      if(k==='save')saveProject();
+      else if(k==='open')$('upload').click();
+      else if(k==='xyz'){
+        try{download(StudioIO.xyz(model,s.periodic),safeName(s.project)+'.extxyz')}catch(err){toast(err.message)}
+      }else{const m=Geo.sample(k);replaceModel(m,m.name+(m.cell?'.cif':'.xyz'))}
+    },'left');
+  });
+  on('reset',()=>{
+    dialog('重置计算设置','<p class="prose">恢复默认计算参数，保留当前结构、项目名称、边界条件和固定原子。</p>',()=>{
+      s={...fresh(),project:s.project,periodic:s.periodic,fixed:s.fixed};dirty=true;renderFields(true);preview();
+    },'重置');
+  });
+  on('help',()=>dialog('使用 CP2K Studio',`<div class="prose">
+    <h3>1　导入或切换结构</h3>
+    <p>拖入 CIF、XYZ、extXYZ、POSCAR、CONTCAR 或 CP2K 输入。使用 @INCLUDE 时将引用的 .inc 一起选中。CP2K 输入仅读取结构、周期和支持的固定约束，计算参数重新设置。点顶部文件名可切换示例。</p>
+    <p>Materials Studio 可导入单分子或 P1 晶胞的 XSD、单帧 CAR。若需读取 DMol³ 的 Opt_fixed 全固定编号，请将同名 .car 和 .input 同时选中，并核对原子顺序。</p>
+    <h3>2　检查模型</h3>
+    <p>拖动旋转，右键平移，滚轮缩放。点原子可编辑，Shift 多选，点元素图例可选择该元素的全部原子。标尺虚线显示直线距离，三维周期体系另列最近镜像距离。连线按距离估算，仅供显示。Ctrl+Z / Ctrl+Y 撤销或重做结构与约束编辑。</p>
+    <h3>3　设置计算</h3>
+    <p>在常规中选择任务。电子结构页可调基组、网格、SCF 和数据目录。仅支持 XYZ 和 NONE。没有晶胞的 XYZ 将自动居中并生成真空盒，轨迹取最后一个完整帧。对部分占位 CIF 请先建立有序结构。</p>
+    <h3>4　预览和导出</h3>
+    <p>右侧实时生成 .inp。点击底部检查结果查看所需数据文件。工具未运行 CP2K，请在目标环境核对数据路径、结构、物理参数和收敛情况。Ctrl+S 保存 JSON，导入 JSON 可恢复项目。文件仅在本机处理。</p>
+    </div>`));
+  window.addEventListener('keydown',e=>{
+    if(modal.open||menu.matches(':popover-open'))return;
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveProject();return;}
+    if(e.key==='Escape'){
+      if(main.dataset.full)fullscreen('');else mode('rotate',true);
+    }
+    if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    if(e.ctrlKey||e.metaKey){
+      const k=e.key.toLowerCase();
+      if(k==='z'||k==='y'){e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click()}
+    }
+  });
+  loadModel(Geo.sample('rutile'),'TiO2_rutile.cif');
+})();
+</script>
+</body>
+</html>

@@ -44,3 +44,8 @@ node --test tests/*.test.cjs
 - Windows 启动器可使用 [windows/build.ps1](windows/build.ps1) 单独编译。
 
 本项目为独立工具。Lucide 图标及相应许可保留在 [src/icons.js](src/icons.js) 和打包后的 HTML 中。
+
+
+## Acknowledgments
+
+Development assisted by OpenAI Codex.

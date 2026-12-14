@@ -1,5 +1,7 @@
 # CP2K Studio
 
+<img src="assets/visual-interface-for-cp2k.svg" alt="Visual Interface for CP2K" width="520">
+
 > **非官方工具 / Unofficial tool.** 本项目独立开发，并非 CP2K 官方发布。 CP2K Studio is an independent input builder, not an official CP2K release.
 
 在浏览器里离线查看晶体和分子，设置 Quickstep 计算参数，实时预览并导出带有原子坐标的 CP2K 输入文件。

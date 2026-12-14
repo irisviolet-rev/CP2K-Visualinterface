@@ -248,3 +248,8 @@ main[data-full] #code{font-size:14px}
   #cellbar{gap:9px;padding:0 10px}#cellbar>.i{display:none}
   footer{gap:8px;padding:0 9px;font-size:10px}
 }
+
+/* Offline two-line wordmark. */
+.brand .brand-logo{display:block;width:200px;height:auto;margin:0}
+@media(max-width:970px){.brand .brand-logo{width:160px}}
+@media(max-width:705px){.brand .brand-logo{width:clamp(72px,24vw,112px)}}
